@@ -1,0 +1,2719 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hydroposhan Academy - Microgreens Log Book</title>
+    <!-- GOOGLE MATERIAL ICONS -->
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+    <style>
+        /* Fallback for Material Icons to ensure they render as symbols */
+        .material-icons {
+            font-family: 'Material Icons';
+            font-weight: normal;
+            font-style: normal;
+            font-size: 24px;
+            display: inline-block;
+            line-height: 1;
+            text-transform: none;
+            letter-spacing: normal;
+            word-wrap: normal;
+            white-space: nowrap;
+            direction: ltr;
+            -webkit-font-smoothing: antialiased;
+            text-rendering: optimizeLegibility;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        /* ==================================================
+           CSS: STRICT CORPORATE LOG BOOK THEME
+           ================================================== */
+        :root {
+            --bg-color: #f3f4f6;
+            --book-bg: #ffffff;
+            --text-main: #1f2937;
+            --text-muted: #4b5563;
+            --border-color: #d1d5db;
+            --primary: #035c00;
+            --primary-hover: #024000;
+            --accent: #035c00;
+            --danger: #dc2626;
+            --sidebar-bg: #1e293b;
+            --sidebar-text: #f8fafc;
+            --sidebar-hover: #334155;
+            --topbar-bg: #ffffff;
+            --input-bg: #ffffff;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: system-ui, -apple-system, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            line-height: 1.5;
+            height: 100dvh; 
+            display: flex;
+            flex-direction: column;
+            overflow: hidden; 
+        }
+
+        /* --- APP LAYOUT --- */
+        #erp-wrapper { display: flex; flex-direction: column; height: 100%; width: 100%; }
+
+        .topbar {
+            background-color: var(--topbar-bg);
+            border-bottom: 1px solid var(--border-color);
+            padding: 12px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 50;
+        }
+
+        .topbar-left { display: flex; align-items: center; gap: 15px; }
+        .topbar-right { display: flex; align-items: center; gap: 10px; }
+        
+        .topbar h1 { font-size: clamp(16px, 4vw, 22px); color: var(--primary); font-weight: 800; margin: 0; text-transform: uppercase; letter-spacing: 0.5px; cursor: pointer; white-space: nowrap;}
+        
+        #mobile-menu-btn {
+            display: none; background: transparent; color: var(--text-main); border: none; padding: 5px; font-size: 24px; border-radius: 3px; cursor: pointer;
+        }
+
+        #student-header-info { background: var(--primary); color: white; padding: 6px 12px; border-radius: 3px; font-size: 12px; font-weight: 600; display: none; }
+
+        .app-body {
+            display: flex;
+            flex-direction: row;
+            flex-grow: 1;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .sidebar {
+            width: 250px;
+            background-color: var(--sidebar-bg);
+            display: flex;
+            flex-direction: column;
+            flex-shrink: 0;
+            border-right: 1px solid var(--border-color);
+            z-index: 100;
+            transition: left 0.3s ease;
+        }
+
+        .sidebar nav { padding: 20px 10px; display: flex; flex-direction: column; gap: 5px; }
+        
+        .sidebar button {
+            background: transparent; color: var(--sidebar-text); text-align: left; padding: 12px 15px; border-radius: 3px; font-size: 14px; font-weight: 500; border: none; transition: background 0.2s; cursor: pointer; display: flex; align-items: center; gap: 12px;
+        }
+        .sidebar button:hover { background-color: var(--sidebar-hover); }
+        .sidebar button .material-icons { font-size: 20px; }
+
+        .main-content {
+            flex-grow: 1;
+            padding: 30px;
+            overflow-y: auto;
+            background-color: var(--bg-color);
+            padding-bottom: 120px !important;
+        }
+
+        /* The Main White Canvas Workspace */
+        #view-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background-color: var(--book-bg);
+            padding: 30px;
+            border-radius: 3px;
+            border: 1px solid var(--border-color);
+            width: 100%;
+        }
+
+        #sidebar-backdrop {
+            display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 99;
+        }
+
+        /* Utility classes for mobile layout fixing */
+        .mobile-only { display: none; }
+
+        /* --- TRUE RESPONSIVENESS (MOBILE & TABLET) --- */
+        @media (max-width: 900px) {
+            body { height: auto !important; overflow: auto !important; }
+            #erp-wrapper { height: auto !important; display: block; }
+            .app-body { flex-direction: column !important; overflow: visible !important; }
+            
+            .topbar { position: sticky; top: 0; width: 100%; }
+            .main-content { overflow-y: visible !important; padding: 15px !important; padding-bottom: 120px !important; }
+            #view-container { padding: 20px; border-radius: 0; border-left: none; border-right: none; }
+
+            .sidebar { 
+                position: fixed; left: -260px; top: 0; height: 100vh; transition: left 0.3s ease; border-right: 1px solid var(--sidebar-bg);
+            }
+            .sidebar.active { left: 0; }
+            #sidebar-backdrop.active { display: block; }
+            #mobile-menu-btn { display: flex; align-items: center; justify-content: center; }
+            
+            #student-header-info { display: none !important; }
+
+            /* Swap text views for cramped areas */
+            .desktop-only { display: none !important; }
+            .mobile-only { display: block !important; }
+            .btn-text { display: none !important; }
+
+            /* Fix Tables breaking screen width on mobile */
+            table { display: block; overflow-x: auto; white-space: nowrap; width: 100%; border: none !important;}
+            .chart-container { height: 280px; padding: 10px; }
+            
+            .mobile-flex-col { flex-direction: column !important; gap: 10px !important; }
+            .mobile-full-btn { width: 100% !important; }
+        }
+
+        /* --- TYPOGRAPHY & ELEMENTS --- */
+        h2 { font-size: 18px; font-weight: 700; margin-bottom: 25px; border-bottom: 2px solid var(--primary); padding-bottom: 8px; display: flex; justify-content: space-between; align-items: flex-end; color: var(--primary); text-transform: uppercase; }
+        h3 { font-size: 15px; margin: 25px 0 15px 0; color: var(--primary); border-bottom: 1px solid var(--border-color); padding-bottom: 5px; font-weight: 700; }
+        .subtitle { color: var(--text-muted); font-size: 13px; margin-top: 5px; }
+
+        /* Forms */
+        .form-group { margin-bottom: 15px; }
+        label { display: block; font-weight: 600; margin-bottom: 5px; font-size: 12px; color: var(--text-muted); letter-spacing: 0.5px; }
+        input[type="text"], input[type="date"], input[type="time"], input[type="number"], select, textarea {
+            width: 100%; padding: 8px 10px; background-color: var(--input-bg); border: 1px solid var(--border-color); border-radius: 3px; color: var(--text-main); font-family: inherit; font-size: 14px; transition: border 0.2s; box-sizing: border-box;
+        }
+        input[type="checkbox"] { width: 16px; height: 16px; accent-color: var(--primary); cursor: pointer; }
+        input[type="radio"] { accent-color: var(--primary); cursor: pointer; }
+        input:focus, select:focus, textarea:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 1px var(--primary); }
+        input[readonly] { opacity: 0.7; cursor: not-allowed; font-weight: bold; background-color: #f9fafb; }
+        textarea { resize: vertical; min-height: 70px; }
+
+        /* AUTO-FIT GRIDS */
+        .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 15px; }
+        .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 15px; }
+        .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 15px; }
+
+        /* Tables & Cards */
+        .record-card { border: 1px solid var(--border-color); padding: 20px; border-radius: 3px; margin-bottom: 15px; background: var(--book-bg); }
+        .tray-card { border: 1px solid var(--border-color); border-top: 3px solid var(--primary); border-radius: 3px; padding: 20px; margin-bottom: 20px; background: var(--book-bg); }
+        .tray-card h4 { color: var(--primary); font-size: 16px; margin-bottom: 15px; border-bottom: 1px solid var(--border-color); padding-bottom: 8px; font-weight: 700;}
+        .tray-section-title { font-size: 12px; color: var(--text-muted); font-weight: bold; margin: 20px 0 12px 0; border-bottom: 1px solid var(--border-color); padding-bottom: 4px; }
+        
+        .list-item { display: flex; align-items: center; gap: 12px; padding: 12px; border-bottom: 1px solid var(--border-color); background: var(--book-bg); }
+        .list-item:last-child { border-bottom: none; }
+
+        table { width: 100%; border-collapse: collapse; margin-bottom: 20px; font-size: 13px; background: var(--book-bg); border-radius: 3px; border: 1px solid var(--border-color); }
+        th, td { border-bottom: 1px solid var(--border-color); padding: 10px; text-align: left; vertical-align: middle; }
+        th { background-color: #f8fafc; font-weight: 600; color: var(--text-main); font-size: 12px; border-bottom: 2px solid var(--border-color); }
+        td input { background: transparent; border: 1px solid transparent; border-bottom: 1px solid var(--border-color); border-radius: 0; padding: 4px; width: 100%; color: var(--text-main); }
+        td input:focus { border-bottom: 1px solid var(--primary); background: #fff; box-shadow: none; border-color: var(--primary); }
+
+        /* Buttons */
+        button { background-color: var(--primary); color: white; border: 1px solid var(--primary); padding: 8px 16px; font-size: 12px; font-weight: 600; cursor: pointer; border-radius: 3px; transition: background 0.2s; display: inline-flex; align-items: center; justify-content: center; gap: 6px; text-transform: uppercase; letter-spacing: 0.5px; }
+        button:hover { background-color: var(--primary-hover); border-color: var(--primary-hover); }
+        .btn-accent { background-color: var(--accent); border-color: var(--accent); }
+        .btn-danger { background-color: transparent; color: var(--danger); border: 1px solid var(--danger); }
+        .btn-danger:hover { background-color: var(--danger); border-color: var(--danger); color: white; }
+        .btn-outline { background-color: transparent; color: var(--text-main); border: 1px solid var(--border-color); }
+        .btn-outline:hover { border-color: var(--primary); color: var(--primary); background: transparent; }
+        .btn-small { padding: 6px 10px; font-size: 11px; }
+
+        /* Action Icon Buttons for Cards */
+        .btn-icon-only { padding: 4px; border: none; background: transparent; color: var(--text-muted); }
+        .btn-icon-only:hover { background: #f3f4f6; color: var(--primary); }
+        .btn-icon-danger { color: var(--danger); }
+        .btn-icon-danger:hover { background: #fee2e2; color: var(--danger); }
+
+        .book-navigation { display: flex; justify-content: space-between; align-items: center; margin-top: 30px; padding-top: 20px; border-top: 1px solid var(--border-color); gap: 15px;}
+        @media (max-width: 600px) { .book-navigation { flex-direction: column; } .book-navigation button { width: 100%; } }
+
+        /* Messages & Calc Boxes */
+        .system-msg { padding: 15px; background: #fff; color: var(--text-main); font-size: 14px; font-weight: 500; border: 1px solid var(--border-color); border-left: 4px solid var(--primary); margin-bottom: 20px; border-radius: 3px; }
+        .warning-msg { padding: 15px; background: #fff; color: var(--text-main); font-size: 14px; font-weight: 500; border: 1px solid var(--border-color); border-left: 4px solid var(--danger); margin-bottom: 20px; border-radius: 3px; }
+        
+        .calc-box { background: var(--input-bg); padding: 15px; border-radius: 3px; text-align: center; border: 1px solid var(--border-color); }
+        .calc-box strong { display: block; font-size: 20px; color: var(--primary); margin-top: 5px; font-weight: 800; }
+
+        /* SVG Charts */
+        .chart-container { width: 100%; border: 1px solid var(--border-color); background: var(--input-bg); border-radius: 3px; padding: 20px; position: relative; margin-bottom: 15px; }
+        
+        /* WIZARD TABS & FLOW BAR */
+        .tray-tab-content { display: none; }
+        .tray-tab-content.active { display: block; }
+        .wizard-nav { display: flex; overflow-x: auto; gap: 8px; margin-bottom: 15px; padding-bottom: 5px; scrollbar-width: none; }
+        .wizard-nav::-webkit-scrollbar { display: none; }
+        .wizard-nav button { white-space: nowrap; flex-shrink: 0; }
+        
+        /* ==================================================
+           PRINT STYLES (PURE WHITE THEME FIXES)
+           ================================================== */
+        @media print {
+            @page { size: A4 portrait; margin: 10mm; }
+            * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; box-shadow: none !important; text-shadow: none !important; }
+            
+            /* FORCING PURE WHITE BACKGROUND ON ALL CONTAINERS */
+            body, html, #erp-wrapper, .app-body, .main-content, #view-container, .print-page { 
+                background: #ffffff !important; 
+                background-color: #ffffff !important; 
+                height: auto !important; 
+                overflow: visible !important; 
+                margin: 0 !important; 
+                padding: 0 !important;
+                width: 100% !important;
+            }
+            
+            .sidebar, .topbar, button, .book-navigation, .no-print, #sidebar-backdrop { display: none !important; }
+            
+            /* CENTERED HEADER */
+            .report-header { display: flex; flex-direction: column; justify-content: center; align-items: center; margin-bottom: 20px; border-bottom: 2px solid #000; padding-bottom: 15px; text-align: center; width: 100%; }
+            .report-header h1 { font-size: 24pt !important; margin: 0 0 5px 0 !important; color: #000 !important; font-weight: bold !important; text-align: center; }
+            .report-header h2 { font-size: 14pt !important; margin: 0 !important; color: var(--primary) !important; font-weight: bold !important; text-transform: uppercase !important; text-align: center; border: none; padding: 0; }
+            
+            h3.report-section-title { font-size: 11pt !important; font-weight: bold !important; text-transform: uppercase !important; color: #000 !important; margin: 25px 0 10px 0 !important; border: none !important; padding: 0 !important; }
+            
+            /* STRICT WHITE TABLES */
+            table { display: table !important; width: 100% !important; border-collapse: collapse !important; margin-bottom: 20px !important; font-size: 8.5pt !important; border: 1px solid #000 !important; white-space: normal !important; }
+            th { background-color: #ffffff !important; background: #ffffff !important; border: 1px solid #000 !important; padding: 6px 8px !important; font-weight: bold !important; text-align: center !important; color: #000 !important; }
+            td { background-color: #ffffff !important; background: #ffffff !important; border: 1px solid #000 !important; padding: 6px 8px !important; text-align: center !important; color: #000 !important; vertical-align: middle !important; }
+            td.left-align, th.left-align { text-align: left !important; }
+            tr { page-break-inside: avoid !important; }
+            
+            /* WHITE CHARTS AND CARDS */
+            .chart-container, .record-card, div[style*="border:1px solid"] { 
+                background: #ffffff !important; 
+                background-color: #ffffff !important; 
+                border: 1px solid #000 !important; 
+                box-shadow: none !important;
+            }
+            .chart-container { display: block !important; padding: 10px !important; margin-bottom: 20px !important; }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="erp-wrapper">
+        <!-- TOP NAVBAR -->
+        <header class="topbar no-print">
+            <div class="topbar-left">
+                <button id="mobile-menu-btn" onclick="toggleSidebar()"><span class="material-icons">menu</span></button>
+                <h1 onclick="executeNavigation('MAIN_MENU')">MICROGREENS LOG BOOK</h1>
+            </div>
+            <div class="topbar-right">
+                <div id="student-header-info"></div>
+                <button class="btn-outline btn-small" onclick="softRefresh()">
+                    <span class="material-icons" style="font-size:14px;">refresh</span> <span class="btn-text">Refresh</span>
+                </button>
+            </div>
+        </header>
+
+        <div class="app-body">
+            <!-- APP SIDEBAR -->
+            <div id="sidebar-backdrop" onclick="toggleSidebar()"></div>
+            <aside class="sidebar no-print" id="app-sidebar">
+                <nav>
+                    <button onclick="navigateTo('MAIN_MENU'); toggleSidebarMobile();">
+                        <span class="material-icons">dashboard</span> Dashboard
+                    </button>
+                    <button onclick="navigateTo('REGISTRATION'); toggleSidebarMobile();">
+                        <span class="material-icons">manage_accounts</span> Edit Profile
+                    </button>
+                    <button onclick="navigateTo('CYCLE_REGISTRATION', {cycleId: null}); toggleSidebarMobile();">
+                        <span class="material-icons">add_circle</span> New Batch
+                    </button>
+                    <button onclick="navigateTo('ANALYSIS_DASHBOARD'); toggleSidebarMobile();">
+                        <span class="material-icons">analytics</span> Analytics
+                    </button>
+                    <button onclick="navigateTo('BACKUP'); toggleSidebarMobile();">
+                        <span class="material-icons">save</span> Backup Data
+                    </button>
+                </nav>
+            </aside>
+
+            <!-- MAIN CONTENT -->
+            <main class="main-content">
+                <div id="view-container">
+                    <div style="text-align:center; padding: 50px; color: var(--text-muted);">Initializing System...</div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <script>
+        /* ==================================================
+           0. UI INTERACTION HELPERS
+           ================================================== */
+        function toggleSidebar() {
+            document.getElementById('app-sidebar').classList.toggle('active');
+            document.getElementById('sidebar-backdrop').classList.toggle('active');
+        }
+
+        function toggleSidebarMobile() {
+            if (window.innerWidth <= 900) {
+                document.getElementById('app-sidebar').classList.remove('active');
+                document.getElementById('sidebar-backdrop').classList.remove('active');
+            }
+        }
+
+        window.showTrayTab = function(index) {
+            document.querySelectorAll('.tray-tab-content').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll('.tray-tab-btn').forEach(el => {
+                el.classList.remove('btn-accent');
+                el.classList.add('btn-outline');
+            });
+            document.getElementById(`tray-tab-${index}`).classList.add('active');
+            document.getElementById(`tab-btn-${index}`).classList.remove('btn-outline');
+            document.getElementById(`tab-btn-${index}`).classList.add('btn-accent');
+        }
+
+        function softRefresh() {
+            const currentView = history.state && history.state.viewName ? history.state.viewName : 'MAIN_MENU';
+            const params = history.state && history.state.params ? history.state.params : {};
+            executeNavigation(currentView, params);
+        }
+
+        /* ==================================================
+           1. HOISTED GLOBAL UTILITIES & CORE FUNCTIONS
+           ================================================== */
+        const container = document.getElementById('view-container');
+        const studentHeader = document.getElementById('student-header-info');
+        let currentCycleId = null; 
+
+        function updateHeaderInfo(student) {
+            if(student) { 
+                studentHeader.textContent = `${student.name} (${student.studentId})`; 
+                studentHeader.style.display = 'block'; 
+            }
+        }
+
+        function calcDay(sowDateStr, targetDateStr) {
+            if(!sowDateStr) return 0;
+            const d1 = new Date(sowDateStr);
+            const d2 = targetDateStr ? new Date(targetDateStr) : new Date();
+            const utc1 = Date.UTC(d1.getFullYear(), d1.getMonth(), d1.getDate());
+            const utc2 = Date.UTC(d2.getFullYear(), d2.getMonth(), d2.getDate());
+            const diff = Math.floor((utc2 - utc1) / 86400000);
+            return diff >= 0 ? diff : 0;
+        }
+
+        function calculateVPD(temp, rh) {
+            if (!temp || !rh) return '';
+            const t = parseFloat(temp); const r = parseFloat(rh);
+            const svp = 0.61078 * Math.exp((17.27 * t) / (t + 237.3)); 
+            return (svp * (1 - (r / 100))).toFixed(2);
+        }
+
+        function calculateDLI(ppfd, hours) {
+            if (!ppfd || !hours) return '';
+            return (parseFloat(ppfd) * parseFloat(hours) * 0.0036).toFixed(2);
+        }
+
+        async function advanceStage(newStage) {
+            const cycle = await dbGet('cycles', currentCycleId);
+            cycle.currentStage = newStage; 
+            await dbPut('cycles', cycle);
+            openCycle(currentCycleId, newStage);
+        }
+
+        window.openCycle = function(cycleId, stage) {
+            if(['Blackout', 'Growth', 'Pre-Harvest', 'Harvest', 'Active'].includes(stage)) {
+                navigateTo('MAIN_MENU'); 
+            } else {
+                const map = { 'Registration': 'CYCLE_REGISTRATION', 'Sowing': 'SOWING_RECORD', 'Cycle Analysis': 'CYCLE_ANALYSIS', 'Completed': 'REPORT' };
+                navigateTo(map[stage] || 'MAIN_MENU', { cycleId });
+            }
+        };
+
+        window.deleteCycleFull = async function(cycleId) {
+            if(!confirm("WARNING: Are you sure you want to permanently delete this cycle and ALL its records? This cannot be undone.")) return;
+            
+            const allTrays = await dbGetAll('trays');
+            const trays = allTrays.filter(t => t.cycleId === cycleId);
+            
+            const allRecords = await dbGetAll('records');
+            const records = allRecords.filter(r => r.cycleId === cycleId);
+            
+            for(let t of trays) await dbDelete('trays', t.id);
+            for(let r of records) await dbDelete('records', r.id);
+            await dbDelete('cycles', cycleId);
+            navigateTo('MAIN_MENU');
+        };
+
+        window.deleteRecord = async function(recordId, returnStage) {
+            if(confirm("Delete this log entry?")) {
+                await dbDelete('records', recordId);
+                navigateTo(returnStage);
+            }
+        };
+
+        /* ==================================================
+           2. DATABASE ENGINE (IndexedDB)
+           ================================================== */
+        const DB_NAME = 'HydroposhanProductionBook';
+        const DB_VERSION = 6; 
+        let dbInstance = null;
+
+        function initDB() {
+            return new Promise((resolve, reject) => {
+                const request = indexedDB.open(DB_NAME, DB_VERSION);
+                request.onupgradeneeded = (event) => {
+                    const db = event.target.result;
+                    if (!db.objectStoreNames.contains('config')) db.createObjectStore('config', { keyPath: 'id' });
+                    if (!db.objectStoreNames.contains('cycles')) db.createObjectStore('cycles', { keyPath: 'id' });
+                    if (!db.objectStoreNames.contains('trays')) {
+                        const trayStore = db.createObjectStore('trays', { keyPath: 'id' });
+                        trayStore.createIndex('cycleId', 'cycleId', { unique: false });
+                    }
+                    if (!db.objectStoreNames.contains('records')) {
+                        const recordStore = db.createObjectStore('records', { keyPath: 'id' });
+                        recordStore.createIndex('cycleId', 'cycleId', { unique: false });
+                        recordStore.createIndex('type', 'type', { unique: false });
+                    }
+                };
+                request.onsuccess = (event) => { dbInstance = event.target.result; resolve(dbInstance); };
+                request.onerror = (event) => reject(event.target.error);
+            });
+        }
+
+        const dbGet = (store, id) => new Promise((res, rej) => {
+            const req = dbInstance.transaction(store, 'readonly').objectStore(store).get(id);
+            req.onsuccess = () => res(req.result); req.onerror = () => rej(req.error);
+        });
+
+        const dbPut = (store, data) => new Promise((res, rej) => {
+            const req = dbInstance.transaction(store, 'readwrite').objectStore(store).put(data);
+            req.onsuccess = () => res(req.result); req.onerror = () => rej(req.error);
+        });
+
+        const dbGetAll = (store) => new Promise((res, rej) => {
+            const req = dbInstance.transaction(store, 'readonly').objectStore(store).getAll();
+            req.onsuccess = () => res(req.result); req.onerror = () => rej(req.error);
+        });
+
+        const dbGetByIndex = (store, indexName, value) => new Promise((res, rej) => {
+            const req = dbInstance.transaction(store, 'readonly').objectStore(store).index(indexName).getAll(value);
+            req.onsuccess = () => res(req.result); req.onerror = () => rej(req.error);
+        });
+
+        const dbDelete = (store, id) => new Promise((res, rej) => {
+            const req = dbInstance.transaction(store, 'readwrite').objectStore(store).delete(id);
+            req.onsuccess = () => res(req.result); req.onerror = () => rej(req.error);
+        });
+
+        /* ==================================================
+           3. VIEW ROUTER WITH HTML5 HISTORY API
+           ================================================== */
+        window.addEventListener('popstate', (event) => {
+            if(event.state && event.state.viewName) {
+                executeNavigation(event.state.viewName, event.state.params || {});
+            } else {
+                executeNavigation('MAIN_MENU', {});
+            }
+        });
+
+        async function navigateTo(viewName, params = {}) {
+            history.pushState({ viewName, params }, '', '#' + viewName);
+            await executeNavigation(viewName, params);
+        }
+
+        async function executeNavigation(viewName, params = {}) {
+            container.innerHTML = '<div style="text-align:center; padding:50px; color:var(--text-muted);"><em>Loading interface...</em></div>';
+            currentCycleId = params.cycleId || currentCycleId;
+            
+            try {
+                switch (viewName) {
+                    case 'REGISTRATION': renderRegistrationView(); break;
+                    case 'MAIN_MENU': await renderMainMenuView(); break;
+                    case 'CYCLE_REGISTRATION': await renderCycleRegistrationView(); break;
+                    case 'SOWING_RECORD': await renderSowingRecordView(); break;
+                    case 'STAGE_BLACKOUT': await renderStageBlackoutView(); break;
+                    case 'STAGE_GROWTH': await renderStageGrowthView(); break;
+                    case 'DAILY_RECORD_FORM': await renderDailyRecordForm(params.stage, params.recordId); break;
+                    case 'PRE_HARVEST': await renderPreHarvestView(); break;
+                    case 'HARVEST': await renderHarvestView(); break;
+                    case 'CYCLE_ANALYSIS': await renderCycleAnalysisView(); break;
+                    case 'BACKUP': await renderBackupView(); break;
+                    case 'REPORT': await renderReportView(currentCycleId); break;
+                    case 'ANALYSIS_DASHBOARD': await renderAnalysisDashboardView(); break;
+                    default: container.innerHTML = '<p>Page not found.</p>';
+                }
+                document.querySelector('.main-content').scrollTop = 0;
+            } catch (err) {
+                container.innerHTML = `<div class="warning-msg" style="color:var(--danger); border-color:var(--danger);"><strong>Application Error:</strong><br>${err.message}</div>`;
+                console.error(err);
+            }
+        }
+
+        /* ==================================================
+           4. CHART ENGINES (OVERLAY AND SINGLE)
+           ================================================== */
+        const CHART_COLORS = ['#035c00', '#2563eb', '#ea580c', '#9333ea', '#db2777', '#0891b2', '#ca8a04', '#dc2626', '#16a34a'];
+
+        function generateSingleChartSVG(labels, values, paramName, unit, color) {
+            if (labels.length === 0 || values.length === 0) return '<div style="padding:20px;text-align:center;color:var(--text-muted);font-size:12px;">No data recorded for this parameter yet.</div>';
+            
+            const w = 800, h = 260, padX = 65, padY = 40;
+            let svg = `<svg viewBox="0 0 ${w} ${h}" xmlns="http://www.w3.org/2000/svg" style="width:100%; height:100%; font-family:inherit; overflow:visible;">`;
+
+            let maxVal = Math.max(...values.map(v => v || 0), 1);
+            let topScale = Math.ceil(maxVal * 1.2);
+            if (topScale === 0) topScale = 10;
+
+            for (let i = 0; i <= 4; i++) {
+                const y = padY + (i * ((h - padY * 2) / 4));
+                const val = (topScale - (i * (topScale / 4))).toFixed(1);
+                svg += `<line x1="${padX}" y1="${y}" x2="${w - padX}" y2="${y}" stroke="var(--border-color)" stroke-dasharray="4,4"/>`;
+                svg += `<text x="${padX - 12}" y="${y + 4}" fill="var(--text-muted)" font-size="11" font-weight="600" text-anchor="end">${val} ${unit}</text>`;
+            }
+
+            const stepX = (w - padX * 2) / Math.max(1, labels.length - 1);
+            const getX = (idx) => labels.length === 1 ? w / 2 : padX + (idx * stepX);
+
+            labels.forEach((lbl, i) => {
+                const x = getX(i);
+                svg += `<text x="${x}" y="${h - 12}" fill="var(--text-muted)" font-size="11" text-anchor="middle" font-weight="bold">${lbl}</text>`;
+            });
+
+            let path = '';
+            let first = true;
+            values.forEach((v, i) => {
+                if (v === null || v === undefined || isNaN(v)) { first = true; return; }
+                const x = getX(i);
+                const y = h - padY - ((v / topScale) * (h - padY * 2));
+                if(first) { path += `M ${x} ${y} `; first = false; }
+                else { path += `L ${x} ${y} `; }
+            });
+
+            if (path && labels.length > 1) {
+                svg += `<path d="${path}" stroke="${color}" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />`;
+            }
+
+            values.forEach((v, i) => {
+                if (v === null || v === undefined || isNaN(v)) return;
+                const x = getX(i);
+                const y = h - padY - ((v / topScale) * (h - padY * 2));
+                
+                svg += `<circle cx="${x}" cy="${y}" r="5" fill="#fff" stroke="${color}" stroke-width="2.5"><title>${paramName}: ${v} ${unit}</title></circle>`;
+                svg += `<text x="${x}" y="${y - 10}" font-size="11" text-anchor="middle" fill="${color}" font-weight="bold" stroke="#fff" stroke-width="3" paint-order="stroke">${v.toFixed(1)}</text>`;
+            });
+
+            svg += `</svg>`;
+            return svg;
+        }
+
+        function generateMultiLineChartSVG(labels, datasets, paramName, unit) {
+            if (labels.length === 0 || datasets.length === 0) return '<div style="padding:20px;text-align:center;color:var(--text-muted);font-size:12px;">No data recorded for this parameter yet.</div>';
+            
+            const w = 800, h = 300, padX = 65, padY = 40;
+            let svg = `<svg viewBox="0 0 ${w} ${h}" xmlns="http://www.w3.org/2000/svg" style="width:100%; height:100%; font-family:inherit; overflow:visible;">`;
+
+            let maxVal = 1;
+            datasets.forEach(ds => {
+                let m = Math.max(...ds.values.map(v => v || 0), 0);
+                if(m > maxVal) maxVal = m;
+            });
+            let topScale = Math.ceil(maxVal * 1.2);
+            if (topScale === 0) topScale = 10;
+
+            for (let i = 0; i <= 4; i++) {
+                const y = padY + (i * ((h - padY * 2) / 4));
+                const val = (topScale - (i * (topScale / 4))).toFixed(1);
+                svg += `<line x1="${padX}" y1="${y}" x2="${w - padX}" y2="${y}" stroke="var(--border-color)" stroke-dasharray="4,4"/>`;
+                svg += `<text x="${padX - 12}" y="${y + 4}" fill="var(--text-muted)" font-size="11" font-weight="600" text-anchor="end">${val}</text>`;
+            }
+            svg += `<text x="${padX - 12}" y="${padY - 15}" fill="var(--text-muted)" font-size="10" font-weight="600" text-anchor="end">${unit}</text>`;
+
+            const stepX = (w - padX * 2) / Math.max(1, labels.length - 1);
+            const getX = (idx) => labels.length === 1 ? w / 2 : padX + (idx * stepX);
+
+            labels.forEach((lbl, i) => {
+                const x = getX(i);
+                svg += `<text x="${x}" y="${h - 12}" fill="var(--text-muted)" font-size="11" text-anchor="middle" font-weight="bold">${lbl}</text>`;
+            });
+
+            datasets.forEach((ds) => {
+                let path = '';
+                let first = true;
+                
+                ds.values.forEach((v, i) => {
+                    if (v === null || v === undefined || isNaN(v)) { first = true; return; }
+                    const x = getX(i);
+                    const y = h - padY - ((v / topScale) * (h - padY * 2));
+                    if(first) { path += `M ${x} ${y} `; first = false; }
+                    else { path += `L ${x} ${y} `; }
+                });
+
+                if (path && labels.length > 1) {
+                    svg += `<path d="${path}" stroke="${ds.color}" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />`;
+                }
+
+                ds.values.forEach((v, i) => {
+                    if (v === null || v === undefined || isNaN(v)) return;
+                    const x = getX(i);
+                    const y = h - padY - ((v / topScale) * (h - padY * 2));
+                    svg += `<circle cx="${x}" cy="${y}" r="4" fill="#fff" stroke="${ds.color}" stroke-width="2.5"><title>${ds.name}: ${v.toFixed(1)} ${unit}</title></circle>`;
+                });
+            });
+
+            const legW = (w - 40) / Math.max(1, datasets.length);
+            datasets.forEach((ds, i) => {
+                const x = 20 + (i * legW);
+                svg += `<rect x="${x}" y="${h+10}" width="12" height="12" fill="${ds.color}" rx="2"/>`;
+                svg += `<text x="${x+20}" y="${h+20}" fill="var(--text-muted)" font-size="11" font-weight="600">${ds.name}</text>`;
+            });
+
+            svg += `</svg>`;
+            return svg;
+        }
+
+        /* ==================================================
+           5. VIEWS & DASHBOARD
+           ================================================== */
+        
+        async function renderAnalysisDashboardView() {
+            const cycles = await dbGetAll('cycles');
+            
+            let cycleOptions = '<option value="">-- Select a specific cycle --</option>';
+            cycles.sort((a,b) => b.cycleNumber - a.cycleNumber).forEach(c => { 
+                cycleOptions += `<option value="${c.id}">Cycle ${c.cycleNumber} ${c.batchRef ? '(' + c.batchRef + ')' : ''}</option>`; 
+            });
+
+            container.innerHTML = `
+                <h2>Dynamic Analytics Engine</h2>
+                <div class="record-card no-print">
+                    <div class="form-group">
+                        <label>1. Select Scope (X-Axis Mapping)</label>
+                        <div style="display: flex; gap: 15px; flex-wrap: wrap; margin-top: 8px;">
+                            <label style="display:flex; align-items:center; gap:6px; font-weight:normal; cursor:pointer;">
+                                <input type="radio" name="dyn-scope" value="cycles" checked style="width:16px;height:16px;"> Overlay Multiple Cycles (Timeline)
+                            </label>
+                            <label style="display:flex; align-items:center; gap:6px; font-weight:normal; cursor:pointer;">
+                                <input type="radio" name="dyn-scope" value="trays" style="width:16px;height:16px;"> Overlay Specific Trays (Timeline)
+                            </label>
+                            <label style="display:flex; align-items:center; gap:6px; font-weight:normal; cursor:pointer;">
+                                <input type="radio" name="dyn-scope" value="days" style="width:16px;height:16px;"> Timeline / Days (Cycle Average)
+                            </label>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group" id="dyn-cycle-wrap" style="display:none; margin-top: 15px;">
+                        <label>Select Target Cycle:</label>
+                        <select id="dyn-cycle">${cycleOptions}</select>
+                    </div>
+
+                    <div class="form-group" id="target-selection-area" style="margin-top:20px;">
+                        <label>2. Select Targets to Overlay (Will be drawn together on the same graph)</label>
+                        <div id="dyn-target-checkboxes" style="display:flex; gap:15px; flex-wrap:wrap; padding:12px; background:var(--input-bg); border:1px solid var(--border-color); border-radius:3px;">
+                            <!-- Populated by JS based on scope -->
+                        </div>
+                    </div>
+
+                    <div class="form-group" style="margin-top:20px;">
+                        <label>3. Select Parameters to Plot (Generates separate isolated charts)</label>
+                        <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap:12px; background:var(--input-bg); border:1px solid var(--border-color); padding:16px; border-radius:3px; margin-top: 8px;">
+                            <label style="display:flex; align-items:center; gap:8px; font-weight:normal; text-transform:none;"><input type="checkbox" class="dyn-param" value="yield"> Marketable Yield (g)</label>
+                            <label style="display:flex; align-items:center; gap:8px; font-weight:normal; text-transform:none;"><input type="checkbox" class="dyn-param" value="ratio"> Yield Ratio (Yield / Seed)</label>
+                            <label style="display:flex; align-items:center; gap:8px; font-weight:normal; text-transform:none;"><input type="checkbox" class="dyn-param" value="height"> Plant Height (cm)</label>
+                            <label style="display:flex; align-items:center; gap:8px; font-weight:normal; text-transform:none;"><input type="checkbox" class="dyn-param" value="temp"> Temperature (°C)</label>
+                            <label style="display:flex; align-items:center; gap:8px; font-weight:normal; text-transform:none;"><input type="checkbox" class="dyn-param" value="rh"> Humidity (%)</label>
+                            <label style="display:flex; align-items:center; gap:8px; font-weight:normal; text-transform:none;"><input type="checkbox" class="dyn-param" value="vpd"> VPD (kPa)</label>
+                            <label style="display:flex; align-items:center; gap:8px; font-weight:normal; text-transform:none;"><input type="checkbox" class="dyn-param" value="ppfd"> Light PPFD</label>
+                            <label style="display:flex; align-items:center; gap:8px; font-weight:normal; text-transform:none;"><input type="checkbox" class="dyn-param" value="photo"> Photoperiod (h)</label>
+                            <label style="display:flex; align-items:center; gap:8px; font-weight:normal; text-transform:none;"><input type="checkbox" class="dyn-param" value="dli"> Light DLI</label>
+                        </div>
+                    </div>
+                    <div style="text-align:right; margin-top: 15px;"><button class="btn-accent" id="btn-dyn-gen">GENERATE OVERLAY CHARTS</button></div>
+                </div>
+                
+                <div id="chart-render-target"></div>
+            `;
+
+            const renderTargetCheckboxes = async () => {
+                const scope = document.querySelector('input[name="dyn-scope"]:checked').value;
+                const container = document.getElementById('dyn-target-checkboxes');
+                const targetArea = document.getElementById('target-selection-area');
+                let html = '';
+                
+                if (scope === 'cycles') {
+                    targetArea.style.display = 'block';
+                    const sortedCyc = cycles.sort((a,b) => b.cycleNumber - a.cycleNumber);
+                    if(sortedCyc.length === 0) html = '<span style="color:var(--text-muted); font-size:12px;">No cycles available.</span>';
+                    sortedCyc.forEach(c => {
+                        html += `<label style="display:flex; align-items:center; gap:6px; font-weight:normal; font-size:13px; cursor:pointer;"><input type="checkbox" class="dyn-target-chk" value="${c.id}" checked style="width:16px;height:16px;"> Cycle ${c.cycleNumber}</label>`;
+                    });
+                } else if (scope === 'trays') {
+                    targetArea.style.display = 'block';
+                    const cid = document.getElementById('dyn-cycle').value;
+                    if(!cid) {
+                        container.innerHTML = '<span style="color:var(--text-muted); font-size:12px;">Select a cycle first.</span>';
+                        return;
+                    }
+                    const allTrays = await dbGetAll('trays');
+                    const cTrays = allTrays.filter(t => t.cycleId === cid).sort((a,b) => a.trayNumber - b.trayNumber);
+                    if(cTrays.length === 0) html = '<span style="color:var(--text-muted); font-size:12px;">No trays in this cycle.</span>';
+                    cTrays.forEach(t => {
+                        html += `<label style="display:flex; align-items:center; gap:6px; font-weight:normal; font-size:13px; cursor:pointer;"><input type="checkbox" class="dyn-target-chk" value="${t.id}" checked style="width:16px;height:16px;"> ${t.displayId}</label>`;
+                    });
+                } else {
+                    targetArea.style.display = 'none'; 
+                }
+                container.innerHTML = html;
+            };
+
+            document.querySelectorAll('input[name="dyn-scope"]').forEach(radio => {
+                radio.addEventListener('change', (e) => {
+                    const isCycleNeeded = (e.target.value === 'trays' || e.target.value === 'days');
+                    document.getElementById('dyn-cycle-wrap').style.display = isCycleNeeded ? 'block' : 'none';
+                    renderTargetCheckboxes();
+                });
+            });
+
+            document.getElementById('dyn-cycle').addEventListener('change', renderTargetCheckboxes);
+            renderTargetCheckboxes(); 
+
+            document.getElementById('btn-dyn-gen').addEventListener('click', async () => {
+                const scope = document.querySelector('input[name="dyn-scope"]:checked').value;
+                const cid = document.getElementById('dyn-cycle').value;
+                const params = Array.from(document.querySelectorAll('.dyn-param:checked')).map(cb => cb.value);
+                const selectedTargets = Array.from(document.querySelectorAll('.dyn-target-chk:checked')).map(cb => cb.value);
+                
+                if(params.length === 0) return alert("Please check at least one parameter to plot.");
+                if((scope === 'trays' || scope === 'days') && !cid) return alert("Please select a target cycle.");
+                if(scope !== 'days' && selectedTargets.length === 0) return alert("Please select at least one target (Cycle/Tray) to compare.");
+
+                const target = document.getElementById('chart-render-target');
+                target.innerHTML = '<div style="padding:40px; text-align:center; color:var(--text-muted);"><em>Crunching data...</em></div>';
+
+                const allRecords = await dbGetAll('records');
+                const allTrays = await dbGetAll('trays');
+                
+                const metaInfo = {
+                    yield: { name: 'Marketable Yield', unit: 'g' }, 
+                    ratio: { name: 'Seed to Yield Ratio', unit: 'ratio' },
+                    height: { name: 'Plant Height', unit: 'cm' }, 
+                    temp: { name: 'Air Temperature', unit: '°C' },
+                    rh: { name: 'Relative Humidity', unit: '%' }, 
+                    vpd: { name: 'Vapour Pressure Deficit', unit: 'kPa' },
+                    ppfd: { name: 'Light Intensity (PPFD)', unit: 'µmol' }, 
+                    photo: { name: 'Photoperiod', unit: 'hrs' }, 
+                    dli: { name: 'Daily Light Integral (DLI)', unit: 'mol' }
+                };
+
+                let chartDataByParam = {};
+                params.forEach(p => chartDataByParam[p] = []);
+
+                if (scope === 'cycles') {
+                    const targetCycles = cycles.filter(c => selectedTargets.includes(c.id)).sort((a,b) => a.cycleNumber - b.cycleNumber);
+                    
+                    let absoluteMaxDay = 0;
+                    targetCycles.forEach(c => {
+                        const logs = allRecords.filter(r => r.cycleId === c.id && (r.type==='DAILY_BLACKOUT' || r.type==='DAILY_GROWTH'));
+                        logs.forEach(l => { if (parseInt(l.prodDay) > absoluteMaxDay) absoluteMaxDay = parseInt(l.prodDay); });
+                    });
+                    
+                    let labels = [];
+                    for(let i=0; i<=absoluteMaxDay; i++) labels.push(`D${i}`);
+
+                    targetCycles.forEach((c, index) => {
+                        const cColor = CHART_COLORS[index % CHART_COLORS.length];
+                        const cTrays = allTrays.filter(t => t.cycleId === c.id);
+                        const hRecs = allRecords.filter(r => r.cycleId === c.id && r.type === 'HARVEST');
+                        const logs = allRecords.filter(r => r.cycleId === c.id && (r.type==='DAILY_BLACKOUT' || r.type==='DAILY_GROWTH'));
+                        
+                        params.forEach(p => {
+                            let dataArray = Array(absoluteMaxDay + 1).fill(null);
+                            
+                            if (p === 'yield' || p === 'ratio') {
+                                let lastDay = 0;
+                                logs.forEach(l => { if(parseInt(l.prodDay) > lastDay) lastDay = parseInt(l.prodDay); });
+                                
+                                let totalYield = 0;
+                                hRecs.forEach(hr => totalYield += parseFloat(hr.totalMarketable)||0);
+                                
+                                if (p === 'yield') dataArray[lastDay] = totalYield;
+                                if (p === 'ratio') {
+                                    let totSeed = cTrays.reduce((s,t) => s + (parseFloat(t.actualSeed)||0), 0);
+                                    dataArray[lastDay] = totSeed > 0 ? (totalYield / totSeed) : 0;
+                                }
+                            } else if (p === 'height') {
+                                logs.forEach(l => {
+                                    const d = parseInt(l.prodDay);
+                                    if (isNaN(d)) return;
+                                    let sum=0, count=0;
+                                    if(l.trayLogs) {
+                                        l.trayLogs.forEach(tl => {
+                                            if(!tl.isSeed && tl.height && !isNaN(parseFloat(tl.height))) { sum += parseFloat(tl.height); count++; }
+                                        });
+                                    }
+                                    if(count > 0) dataArray[d] = sum/count;
+                                });
+                            } else {
+                                logs.forEach(l => {
+                                    const d = parseInt(l.prodDay);
+                                    if (!isNaN(d) && l[p] !== undefined && l[p] !== '') dataArray[d] = parseFloat(l[p]);
+                                });
+                            }
+                            chartDataByParam[p].push({ name: `Cycle ${c.cycleNumber}`, color: cColor, values: dataArray });
+                        });
+                    });
+                    
+                    let htmlOut = '<h3>Isolated Overlay Charts</h3>';
+                    params.forEach(p => {
+                        htmlOut += `
+                            <div class="record-card">
+                                <h4 style="font-size:14px; color:var(--primary); margin-bottom:10px;">${metaInfo[p].name}</h4>
+                                <div class="chart-container" style="height:320px; padding:15px; padding-bottom:30px;">
+                                    ${generateMultiLineChartSVG(labels, chartDataByParam[p], metaInfo[p].name, metaInfo[p].unit)}
+                                </div>
+                            </div>
+                        `;
+                    });
+                    target.innerHTML = htmlOut;
+                }
+                else if (scope === 'trays') {
+                    const cTrays = allTrays.filter(t => t.cycleId === cid && selectedTargets.includes(t.id)).sort((a,b) => a.trayNumber - b.trayNumber);
+                    const logs = allRecords.filter(r => r.cycleId === cid && (r.type==='DAILY_BLACKOUT' || r.type==='DAILY_GROWTH'));
+                    let absoluteMaxDay = 0;
+                    logs.forEach(l => { if (parseInt(l.prodDay) > absoluteMaxDay) absoluteMaxDay = parseInt(l.prodDay); });
+                    
+                    let labels = [];
+                    for(let i=0; i<=absoluteMaxDay; i++) labels.push(`D${i}`);
+
+                    cTrays.forEach((t, index) => {
+                        const tColor = CHART_COLORS[index % CHART_COLORS.length];
+                        
+                        params.forEach(p => {
+                            let dataArray = Array(absoluteMaxDay + 1).fill(null);
+                            
+                            if (p === 'yield' || p === 'ratio') {
+                                let lastDay = absoluteMaxDay;
+                                if (p === 'yield') dataArray[lastDay] = parseFloat(t.harvestMarketable)||0;
+                                if (p === 'ratio') dataArray[lastDay] = (parseFloat(t.actualSeed)>0) ? ((parseFloat(t.harvestMarketable)||0)/(parseFloat(t.actualSeed))) : 0;
+                            } else if (p === 'height') {
+                                logs.forEach(l => {
+                                    const d = parseInt(l.prodDay);
+                                    if(isNaN(d) || !l.trayLogs) return;
+                                    const tl = l.trayLogs.find(x => x.id === t.id);
+                                    if(tl && !tl.isSeed && tl.height && !isNaN(parseFloat(tl.height))) {
+                                        dataArray[d] = parseFloat(tl.height);
+                                    }
+                                });
+                            } else {
+                                logs.forEach(l => {
+                                    const d = parseInt(l.prodDay);
+                                    if (!isNaN(d) && l[p] !== undefined && l[p] !== '') dataArray[d] = parseFloat(l[p]);
+                                });
+                            }
+                            chartDataByParam[p].push({ name: t.displayId || t.id, color: tColor, values: dataArray });
+                        });
+                    });
+
+                    let htmlOut = '<h3>Isolated Overlay Charts</h3>';
+                    params.forEach(p => {
+                        htmlOut += `
+                            <div class="record-card">
+                                <h4 style="font-size:14px; color:var(--primary); margin-bottom:10px;">${metaInfo[p].name}</h4>
+                                <div class="chart-container" style="height:320px; padding:15px; padding-bottom:30px;">
+                                    ${generateMultiLineChartSVG(labels, chartDataByParam[p], metaInfo[p].name, metaInfo[p].unit)}
+                                </div>
+                            </div>
+                        `;
+                    });
+                    target.innerHTML = htmlOut;
+                }
+                else if (scope === 'days') {
+                    const c = cycles.find(cy => cy.id === cid);
+                    const cColor = CHART_COLORS[0];
+                    const cTrays = allTrays.filter(t => t.cycleId === cid);
+                    const hRecs = allRecords.filter(r => r.cycleId === cid && r.type === 'HARVEST');
+                    const logs = allRecords.filter(r => r.cycleId === cid && (r.type==='DAILY_BLACKOUT' || r.type==='DAILY_GROWTH')).sort((a,b) => new Date(a.date) - new Date(b.date));
+                    
+                    let absoluteMaxDay = 0;
+                    logs.forEach(l => { if (parseInt(l.prodDay) > absoluteMaxDay) absoluteMaxDay = parseInt(l.prodDay); });
+                    let labels = [];
+                    for(let i=0; i<=absoluteMaxDay; i++) labels.push(`D${i}`);
+
+                    params.forEach(p => {
+                        let dataArray = Array(absoluteMaxDay + 1).fill(null);
+                        
+                        if (p === 'yield' || p === 'ratio') {
+                            let lastDay = absoluteMaxDay;
+                            let totalYield = 0;
+                            hRecs.forEach(hr => totalYield += parseFloat(hr.totalMarketable)||0);
+                            
+                            if (p === 'yield') dataArray[lastDay] = totalYield;
+                            if (p === 'ratio') {
+                                let totSeed = cTrays.reduce((s,t) => s + (parseFloat(t.actualSeed)||0), 0);
+                                dataArray[lastDay] = totSeed > 0 ? (totalYield / totSeed) : 0;
+                            }
+                        } else if (p === 'height') {
+                            logs.forEach(l => {
+                                const d = parseInt(l.prodDay);
+                                if (isNaN(d)) return;
+                                let sum=0, count=0;
+                                if(l.trayLogs) {
+                                    l.trayLogs.forEach(tl => {
+                                        if(!tl.isSeed && tl.height && !isNaN(parseFloat(tl.height))) { sum += parseFloat(tl.height); count++; }
+                                    });
+                                }
+                                if(count > 0) dataArray[d] = sum/count;
+                            });
+                        } else {
+                            logs.forEach(l => {
+                                const d = parseInt(l.prodDay);
+                                if (!isNaN(d) && l[p] !== undefined && l[p] !== '') dataArray[d] = parseFloat(l[p]);
+                            });
+                        }
+                        chartDataByParam[p].push({ name: `Cycle ${c.cycleNumber} Avg`, color: cColor, values: dataArray });
+                    });
+
+                    let htmlOut = '<h3>Isolated Timeline Charts</h3>';
+                    params.forEach(p => {
+                        htmlOut += `
+                            <div class="record-card">
+                                <h4 style="font-size:14px; color:var(--primary); margin-bottom:10px;">${metaInfo[p].name}</h4>
+                                <div class="chart-container" style="height:320px; padding:15px; padding-bottom:30px;">
+                                    ${generateMultiLineChartSVG(labels, chartDataByParam[p], metaInfo[p].name, metaInfo[p].unit)}
+                                </div>
+                            </div>
+                        `;
+                    });
+                    target.innerHTML = htmlOut;
+                }
+            });
+        }
+
+        window.updateDashCharts = async function() {
+            const cid = document.getElementById('dash-cycle-select').value;
+            const stageFilter = document.getElementById('dash-stage-select') ? document.getElementById('dash-stage-select').value : 'ALL';
+            const chartCont = document.getElementById('dash-charts-container');
+            const noDataMsg = document.getElementById('dash-no-data');
+            
+            if(!cid) {
+                if(chartCont) chartCont.style.display = 'none';
+                if(noDataMsg) {
+                    noDataMsg.style.display = 'block';
+                    noDataMsg.innerHTML = 'Please select a cycle to view charts.';
+                }
+                return;
+            }
+
+            const allRecs = await dbGetAll('records');
+            const allTrays = await dbGetAll('trays');
+            const cycleTrays = allTrays.filter(t => t.cycleId === cid).sort((a,b) => a.trayNumber - b.trayNumber);
+            
+            const traySelect = document.getElementById('dash-tray-select');
+            if (traySelect && traySelect.dataset.cid !== cid) {
+                let trayOpts = '<option value="ALL">All Trays (Average)</option>';
+                cycleTrays.forEach(t => {
+                    trayOpts += `<option value="${t.id}">${t.displayId || t.id} (${t.crop})</option>`;
+                });
+                traySelect.innerHTML = trayOpts;
+                traySelect.dataset.cid = cid;
+            }
+            const selectedTray = traySelect ? traySelect.value : 'ALL';
+
+            let logs = allRecs.filter(r => r.cycleId === cid && (r.type === 'DAILY_BLACKOUT' || r.type === 'DAILY_GROWTH'));
+            
+            if (stageFilter === 'Blackout') logs = logs.filter(r => r.type === 'DAILY_BLACKOUT');
+            else if (stageFilter === 'Growth') logs = logs.filter(r => r.type === 'DAILY_GROWTH');
+
+            logs.sort((a,b) => new Date(a.date) - new Date(b.date));
+
+            if(logs.length === 0) {
+                chartCont.style.display = 'none';
+                noDataMsg.style.display = 'block';
+                noDataMsg.innerHTML = 'No logs found for the selected stage filter.';
+                return;
+            }
+
+            chartCont.style.display = 'block';
+            noDataMsg.style.display = 'none';
+
+            let labels = [], tempVals = [], rhVals = [], vpdVals = [], dliVals = [], heightVals = [];
+
+            logs.forEach(l => {
+                labels.push(`D${l.prodDay}`);
+                tempVals.push(parseFloat(l.temp)||0);
+                rhVals.push(parseFloat(l.rh)||0);
+                vpdVals.push(parseFloat(l.vpd)||0);
+                dliVals.push(parseFloat(l.dli)||0);
+                
+                let hSum = 0, hCount = 0;
+                if(l.trayLogs) {
+                    if (selectedTray === 'ALL') {
+                        l.trayLogs.forEach(tl => {
+                            if(!tl.isSeed && tl.height && !isNaN(parseFloat(tl.height))) { hSum += parseFloat(tl.height); hCount++; }
+                        });
+                    } else {
+                        const tl = l.trayLogs.find(x => x.id === selectedTray);
+                        if(tl && !tl.isSeed && tl.height && !isNaN(parseFloat(tl.height))) { hSum += parseFloat(tl.height); hCount++; }
+                    }
+                }
+                heightVals.push(hCount > 0 ? (hSum/hCount) : 0);
+            });
+
+            try {
+                if(document.getElementById('chart-temp')) document.getElementById('chart-temp').innerHTML = generateSingleChartSVG(labels, tempVals, 'Temperature', '°C', '#ef4444');
+                if(document.getElementById('chart-rh')) document.getElementById('chart-rh').innerHTML = generateSingleChartSVG(labels, rhVals, 'Relative Humidity', '%', '#3b82f6');
+                if(document.getElementById('chart-vpd')) document.getElementById('chart-vpd').innerHTML = generateSingleChartSVG(labels, vpdVals, 'VPD', 'kPa', '#8b5cf6');
+                if(document.getElementById('chart-dli')) document.getElementById('chart-dli').innerHTML = generateSingleChartSVG(labels, dliVals, 'Light DLI', 'mol', '#f59e0b');
+                if(document.getElementById('chart-height')) document.getElementById('chart-height').innerHTML = generateSingleChartSVG(labels, heightVals, 'Plant Height', 'cm', '#10b981');
+            } catch(e) {
+                console.error(e);
+                chartCont.innerHTML = `<div class="system-msg" style="color:var(--danger);">Error drawing charts: ${e.message}</div>`;
+            }
+        }
+
+        async function renderMainMenuView() {
+            const cycles = await dbGetAll('cycles');
+            const allTrays = await dbGetAll('trays');
+
+            let cycleOptions = '<option value="">-- Select a cycle --</option>';
+            cycles.sort((a,b) => b.cycleNumber - a.cycleNumber).forEach(c => { 
+                cycleOptions += `<option value="${c.id}">Cycle ${c.cycleNumber} ${c.batchRef ? '(' + c.batchRef + ')' : ''}</option>`; 
+            });
+
+            let cycleListHtml = '';
+            if (cycles.length === 0) {
+                cycleListHtml = `<div style="text-align:center; padding: 40px; border: 1px solid var(--border-color); border-radius: 3px; color: var(--text-muted); margin-bottom:24px; background:#fff;">No production cycles found.<br>Register your first batch to begin.</div>`;
+            } else {
+                cycleListHtml = '<div style="display:flex; flex-direction:column; gap:15px; margin-bottom: 20px;">';
+                
+                const sortedCyc = cycles.sort((a,b) => b.cycleNumber - a.cycleNumber);
+                for (let c of sortedCyc) {
+                    
+                    const cTrays = allTrays.filter(t => t.cycleId === c.id);
+                    
+                    let repaired = false;
+                    for (let t of cTrays) {
+                        if (!t.currentStage) {
+                            t.currentStage = (c.currentStage === 'Growth' || c.currentStage === 'Pre-Harvest' || c.currentStage === 'Harvest') ? 'Growth' : 'Blackout';
+                            await dbPut('trays', t);
+                            repaired = true;
+                        }
+                    }
+                    if (repaired) {
+                        cTrays.length = 0;
+                        cTrays.push(...(await dbGetAll('trays')).filter(t => t.cycleId === c.id));
+                    }
+
+                    let primaryButtons = '';
+                    
+                    if (c.currentStage === 'Completed') {
+                        primaryButtons = `<button class="btn-accent" onclick="navigateTo('REPORT', {cycleId: '${c.id}'})">FULL REPORT</button>`;
+                    } else if (c.currentStage === 'Cycle Analysis') {
+                         primaryButtons = `<button class="btn-accent" onclick="navigateTo('CYCLE_ANALYSIS', {cycleId: '${c.id}'})">ANALYZE</button>`;
+                    } else {
+                         const hasBlackout = cTrays.some(t => t.currentStage === 'Blackout' || !t.currentStage);
+                         const hasGrowth = cTrays.some(t => t.currentStage === 'Growth');
+                         const hasHarvestable = cTrays.some(t => ['Harvest Ready', 'Over-mature'].includes(t.preHarvestDecision) && t.currentStage !== 'Harvested');
+                         const isFullyHarvested = cTrays.length > 0 && cTrays.every(t => t.currentStage === 'Harvested');
+
+                         if (isFullyHarvested) {
+                             primaryButtons = `<button class="btn-accent" onclick="navigateTo('CYCLE_ANALYSIS', {cycleId: '${c.id}'})">FINISH CYCLE</button>`;
+                         } else {
+                             if (hasBlackout) primaryButtons += `<button class="btn-outline" style="border-color:#1e293b; color:#1e293b; padding:6px 12px; font-size:11px;" onclick="navigateTo('STAGE_BLACKOUT', {cycleId: '${c.id}'})">BLACKOUT</button> `;
+                             if (hasGrowth) primaryButtons += `<button class="btn-outline" style="border-color:#b45309; color:#b45309; padding:6px 12px; font-size:11px;" onclick="navigateTo('STAGE_GROWTH', {cycleId: '${c.id}'})">GROWTH</button> `;
+                             if (hasGrowth) primaryButtons += `<button class="btn-outline" style="border-color:#0369a1; color:#0369a1; padding:6px 12px; font-size:11px;" onclick="navigateTo('PRE_HARVEST', {cycleId: '${c.id}'})">PRE-HARVEST</button> `;
+                             if (hasHarvestable) primaryButtons += `<button class="btn-accent" style="background-color:#047857; border-color:#047857; padding:6px 12px; font-size:11px;" onclick="navigateTo('HARVEST', {cycleId: '${c.id}'})">HARVEST</button> `;
+                             
+                             primaryButtons += `<button class="btn-outline" style="border-color:var(--danger); color:var(--danger); padding:6px 12px; font-size:11px;" onclick="navigateTo('CYCLE_ANALYSIS', {cycleId: '${c.id}'})"><span class="material-icons" style="font-size:12px; vertical-align:text-bottom; margin-right:2px;">stop_circle</span> CLOSE BATCH</button>`;
+                         }
+                    }
+
+                    let manageIcons = `
+                        ${c.currentStage !== 'Completed' ? `
+                            <button class="btn-icon-only" title="Edit Setup Parameters" onclick="navigateTo('CYCLE_REGISTRATION', {cycleId: '${c.id}'})"><span class="material-icons" style="font-size:18px;">settings</span></button>
+                            <button class="btn-icon-only" title="Edit Sowing Record" onclick="navigateTo('SOWING_RECORD', {cycleId: '${c.id}'})"><span class="material-icons" style="font-size:18px;">spa</span></button>
+                            <button class="btn-icon-only" title="Live Report" onclick="navigateTo('REPORT', {cycleId: '${c.id}'})"><span class="material-icons" style="font-size:18px;">description</span></button>
+                        ` : ''}
+                        <button class="btn-icon-only btn-icon-danger" title="Delete Cycle" onclick="deleteCycleFull('${c.id}')"><span class="material-icons" style="font-size:18px;">delete</span></button>
+                    `;
+
+                    cycleListHtml += `
+                        <div class="record-card" style="margin-bottom:0; border-left:4px solid var(--primary); padding: 15px;">
+                            <div style="display: flex; justify-content: space-between; align-items: flex-start;">
+                                <div>
+                                    <strong style="font-size:16px; color:var(--text-main);">Cycle ${c.cycleNumber}</strong> ${c.batchRef ? `<span class="subtitle" style="margin-left:5px;">(${c.batchRef})</span>` : ''}
+                                    <div class="subtitle" style="margin-top:2px;">Stage: <strong style="color:var(--primary);">${c.currentStage}</strong> | Trays: ${c.numberOfTrays || 0}</div>
+                                </div>
+                                <div style="display:flex; gap:5px; align-items:center;">
+                                    ${manageIcons}
+                                </div>
+                            </div>
+                            <div class="batch-actions-bar" style="display:flex; gap:8px; flex-wrap:wrap; margin-top:15px; border-top:1px solid var(--border-color); padding-top:12px;">
+                                ${primaryButtons}
+                            </div>
+                        </div>
+                    `;
+                }
+                cycleListHtml += '</div>';
+            }
+
+            container.innerHTML = `
+                <h2>Dashboard</h2>
+                
+                <h3 style="margin-top:0;">All Production Batches</h3>
+                <div style="margin-bottom: 40px;">
+                    ${cycleListHtml}
+                    <button class="btn-accent" onclick="navigateTo('CYCLE_REGISTRATION', {cycleId: null})">REGISTER NEW BATCH</button>
+                </div>
+
+                <h3 style="display:flex; align-items:center; gap:8px;">Live Analytics</h3>
+                <div class="record-card no-print" style="margin-bottom: 30px;">
+                    <div class="grid-2" style="margin-bottom:20px;">
+                        <div class="form-group" style="margin-bottom:0;">
+                            <label>Filter by Cycle:</label>
+                            <select id="dash-cycle-select" onchange="window.updateDashCharts()">${cycleOptions}</select>
+                        </div>
+                        <div class="form-group" style="margin-bottom:0;">
+                            <label>Filter by Production Stage:</label>
+                            <select id="dash-stage-select" onchange="window.updateDashCharts()">
+                                <option value="ALL">All Stages (Full Timeline)</option>
+                                <option value="Blackout">Blackout Phase Only</option>
+                                <option value="Growth">Growth Phase Only</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div id="dash-charts-container" style="display:none;">
+                        <div class="grid-2">
+                            <div><h4 style="font-size:12px; color:var(--text-muted); margin-bottom:5px;">Temperature (°C)</h4><div id="chart-temp" class="chart-container" style="height:200px; padding:10px;"></div></div>
+                            <div><h4 style="font-size:12px; color:var(--text-muted); margin-bottom:5px;">Relative Humidity (%)</h4><div id="chart-rh" class="chart-container" style="height:200px; padding:10px;"></div></div>
+                            <div><h4 style="font-size:12px; color:var(--text-muted); margin-bottom:5px;">VPD (kPa)</h4><div id="chart-vpd" class="chart-container" style="height:200px; padding:10px;"></div></div>
+                            <div><h4 style="font-size:12px; color:var(--text-muted); margin-bottom:5px;">Light DLI</h4><div id="chart-dli" class="chart-container" style="height:200px; padding:10px;"></div></div>
+                        </div>
+                        <div style="margin-top:20px;">
+                            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:5px;">
+                                <h4 style="font-size:12px; color:var(--text-muted); margin:0;">Plant Height (cm)</h4>
+                                <select id="dash-tray-select" onchange="window.updateDashCharts()" style="width:auto; padding:4px 8px; font-size:11px; background:var(--bg-color); border:1px solid var(--border-color); border-radius:3px;"></select>
+                            </div>
+                            <div id="chart-height" class="chart-container" style="height:200px; padding:10px;"></div>
+                        </div>
+                    </div>
+                    <div id="dash-no-data" style="text-align:center; padding:20px; color:var(--text-muted);">Please select a cycle to view charts.</div>
+                </div>
+            `;
+            
+            const activeCycles = cycles.filter(c => c.currentStage !== 'Completed' && c.currentStage !== 'Cycle Analysis').sort((a,b) => b.cycleNumber - a.cycleNumber);
+            if(activeCycles.length > 0) {
+                document.getElementById('dash-cycle-select').value = activeCycles[0].id;
+                setTimeout(window.updateDashCharts, 250); 
+            } else if (cycles.length > 0) {
+                document.getElementById('dash-cycle-select').value = cycles[0].id;
+                setTimeout(window.updateDashCharts, 250);
+            }
+        }
+
+        async function renderCycleRegistrationView() {
+            let cycleNum = 1; let cycleData = {}; let existingTrays = [];
+            if (!currentCycleId) {
+                const existingCycles = await dbGetAll('cycles');
+                cycleNum = existingCycles.length + 1;
+                currentCycleId = 'cycle_' + Date.now();
+            } else {
+                cycleData = await dbGet('cycles', currentCycleId) || {};
+                cycleNum = cycleData.cycleNumber;
+                const allTrays = await dbGetAll('trays');
+                existingTrays = allTrays.filter(t => t.cycleId === currentCycleId);
+                existingTrays.sort((a,b) => a.trayNumber - b.trayNumber);
+            }
+
+            const isEdit = cycleData.currentStage && !['Registration', 'Sowing'].includes(cycleData.currentStage);
+            const purpOps = ['Training', 'Commercial', 'Trial'].map(o => `<option ${cycleData.purpose === o ? 'selected' : ''}>${o}</option>`).join('');
+            const waterOps = ['RO', 'Municipal', 'Tank', 'Other'].map(o => `<option ${cycleData.water === o ? 'selected' : ''}>${o}</option>`).join('');
+
+            container.innerHTML = `
+                <h2>Batch Registration</h2>
+                <form id="cycle-form">
+                    <h3>1. General Batch Information</h3>
+                    <div class="grid-3">
+                        <div class="form-group"><label>Cycle Number</label><input type="number" id="c-num" value="${cycleNum}" readonly></div>
+                        <div class="form-group"><label>Production Batch No. / Ref</label><input type="text" id="c-batch" value="${cycleData.batchRef || ''}"></div>
+                        <div class="form-group"><label>Production Purpose</label><select id="c-purpose">${purpOps}</select></div>
+                        <div class="form-group"><label>Production Facility</label><input type="text" id="c-facility" value="${cycleData.facility || 'Indoor'}"></div>
+                        <div class="form-group"><label>Water Source</label><select id="c-water">${waterOps}</select></div>
+                        <div class="form-group"><label>Production Supervisor</label><input type="text" id="c-supervisor" value="${cycleData.supervisor || ''}"></div>
+                    </div>
+                    <div class="form-group" style="max-width: 300px; margin-top:10px;">
+                        <label>Number of Trays Assigned</label>
+                        <input type="number" id="c-traycount" min="1" max="50" value="${cycleData.numberOfTrays || ''}" required>
+                    </div>
+                    <div style="text-align: right; margin-bottom: 24px; border-bottom: 1px solid var(--border-color); padding-bottom:24px;">
+                        <button type="button" class="btn-outline" id="btn-generate-trays">GENERATE TRAY CARDS</button>
+                    </div>
+                    <div id="tray-cards-container"></div>
+                    <div class="book-navigation">
+                        <button type="button" class="btn-outline" onclick="navigateTo('MAIN_MENU')">CANCEL</button>
+                        <button type="submit">${isEdit ? 'SAVE UPDATES' : 'SAVE & PROCEED'}</button>
+                    </div>
+                </form>
+            `;
+
+            const renderTrayCards = (count) => {
+                let html = '<div class="wizard-nav">';
+                for(let i=1; i<=count; i++) {
+                    html += `<button type="button" class="btn-outline btn-small tray-tab-btn ${i===1?'btn-accent':''}" onclick="showTrayTab(${i})" id="tab-btn-${i}">Tray ${i}</button>`;
+                }
+                html += '</div>';
+
+                if (count > 1) {
+                    html += `<div style="text-align: right; margin-bottom: 15px;"><button type="button" id="btn-copy-tray" class="btn-outline btn-small">Copy Tray 1 Data to All Trays</button></div>`;
+                }
+
+                let currentCycleNum = document.getElementById('c-num') ? document.getElementById('c-num').value : cycleNum;
+
+                for(let i=1; i<=count; i++) {
+                    const dispId = `C${currentCycleNum}-T${i.toString().padStart(2, '0')}`;
+                    const t = existingTrays.find(x => x.trayNumber === i) || {};
+                    
+                    html += `
+                        <div class="tray-card tray-tab-content ${i===1?'active':''}" id="tray-tab-${i}">
+                            <h4>TRAY ${dispId}</h4>
+                            <div class="tray-section-title">Location & Hardware</div>
+                            <div class="grid-3">
+                                <div class="form-group"><label>Rack Number</label><input type="text" id="t_rack_${i}" value="${t.rack || ''}"></div>
+                                <div class="form-group"><label>Shelf Level</label><input type="text" id="t_shelf_${i}" value="${t.shelf || ''}"></div>
+                                <div class="form-group"><label>Tray Size</label><input type="text" id="t_size_${i}" value="${t.traySize || ''}"></div>
+                            </div>
+                            <div class="tray-section-title">Crop Identity</div>
+                            <div class="grid-3">
+                                <div class="form-group"><label>Crop</label><input type="text" id="t_crop_${i}" value="${t.crop || ''}" required></div>
+                                <div class="form-group"><label>Variety</label><input type="text" id="t_var_${i}" value="${t.variety || ''}"></div>
+                                <div class="form-group"><label>Botanical Name</label><input type="text" id="t_bot_${i}" value="${t.botName || ''}"></div>
+                            </div>
+                            <div class="tray-section-title">Seed Data</div>
+                            <div class="grid-4">
+                                <div class="form-group"><label>Seed Company</label><input type="text" id="t_scomp_${i}" value="${t.seedCompany || ''}"></div>
+                                <div class="form-group"><label>Lot No.</label><input type="text" id="t_slot_${i}" value="${t.seedLot || ''}"></div>
+                                <div class="form-group"><label>Germination (%)</label><input type="number" id="t_sgerm_${i}" value="${t.seedGerm || ''}"></div>
+                                <div class="form-group"><label>Expiry Date</label><input type="date" id="t_sexp_${i}" value="${t.seedExp || ''}"></div>
+                                <div class="form-group"><label>Growing Medium</label><input type="text" id="t_med_${i}" value="${t.medium || ''}" required></div>
+                                <div class="form-group"><label>Media Batch</label><input type="text" id="t_mbatch_${i}" value="${t.mediaBatch || ''}"></div>
+                                <div class="form-group"><label>Seed Rate Target (g)</label><input type="number" id="t_rate_${i}" value="${t.seedRate || ''}"></div>
+                            </div>
+                            <div class="tray-section-title">Production Targets</div>
+                            <div class="grid-2">
+                                <div class="form-group"><label>Expected Crop Duration (Days)</label><input type="number" id="t_dur_${i}" value="${t.expDuration || ''}"></div>
+                                <div class="form-group"><label>Target Yield (g/tray)</label><input type="number" id="t_yield_${i}" value="${t.targetYield || ''}"></div>
+                            </div>
+                            ${count > 1 ? `
+                            <div style="display:flex; justify-content:space-between; margin-top:20px; border-top:1px dashed var(--border-color); padding-top:15px;">
+                                ${i > 1 ? `<button type="button" class="btn-outline btn-small" onclick="showTrayTab(${i-1})">PREVIOUS TRAY</button>` : '<div></div>'}
+                                ${i < count ? `<button type="button" class="btn-outline btn-small" onclick="showTrayTab(${i+1})">NEXT TRAY</button>` : '<div></div>'}
+                            </div>
+                            ` : ''}
+                        </div>
+                    `;
+                }
+                
+                document.getElementById('tray-cards-container').innerHTML = html;
+
+                const copyBtn = document.getElementById('btn-copy-tray');
+                if (copyBtn) {
+                    copyBtn.addEventListener('click', () => {
+                        const fields = ['rack', 'shelf', 'size', 'crop', 'var', 'bot', 'scomp', 'slot', 'sgerm', 'sexp', 'med', 'mbatch', 'rate', 'dur', 'yield'];
+                        for(let i=2; i<=count; i++) {
+                            fields.forEach(f => {
+                                document.getElementById(`t_${f}_${i}`).value = document.getElementById(`t_${f}_1`).value;
+                            });
+                        }
+                        alert('Tray 1 data copied to all trays! Update Rack/Shelf levels as needed.');
+                    });
+                }
+            };
+
+            if(cycleData.numberOfTrays) renderTrayCards(cycleData.numberOfTrays);
+            
+            document.getElementById('btn-generate-trays').addEventListener('click', () => {
+                const count = parseInt(document.getElementById('c-traycount').value) || 0;
+                if(count > 0) renderTrayCards(count);
+            });
+
+            document.getElementById('cycle-form').addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const numberOfTrays = parseInt(document.getElementById('c-traycount').value);
+                
+                if(!document.getElementById('t_crop_1')) {
+                    alert("Please click 'Generate Tray Cards' and fill in crop details.");
+                    return;
+                }
+
+                cycleData = { 
+                    ...cycleData, 
+                    id: currentCycleId, 
+                    cycleNumber: parseInt(document.getElementById('c-num').value), 
+                    batchRef: document.getElementById('c-batch').value,
+                    purpose: document.getElementById('c-purpose').value,
+                    facility: document.getElementById('c-facility').value,
+                    water: document.getElementById('c-water').value,
+                    supervisor: document.getElementById('c-supervisor').value,
+                    numberOfTrays: numberOfTrays, 
+                    currentStage: cycleData.currentStage || 'Registration' 
+                };
+                await dbPut('cycles', cycleData);
+
+                for(let i=1; i<=numberOfTrays; i++) {
+                    const dispId = `C${cycleData.cycleNumber}-T${i.toString().padStart(2, '0')}`;
+                    const trayObj = { 
+                        id: `${currentCycleId}_T${i}`, 
+                        displayId: dispId,
+                        cycleId: currentCycleId, 
+                        trayNumber: i, 
+                        rack: document.getElementById(`t_rack_${i}`).value,
+                        shelf: document.getElementById(`t_shelf_${i}`).value,
+                        traySize: document.getElementById(`t_size_${i}`).value,
+                        crop: document.getElementById(`t_crop_${i}`).value, 
+                        variety: document.getElementById(`t_var_${i}`).value, 
+                        botName: document.getElementById(`t_bot_${i}`).value,
+                        seedCompany: document.getElementById(`t_scomp_${i}`).value,
+                        seedLot: document.getElementById(`t_slot_${i}`).value,
+                        seedGerm: document.getElementById(`t_sgerm_${i}`).value,
+                        seedExp: document.getElementById(`t_sexp_${i}`).value,
+                        medium: document.getElementById(`t_med_${i}`).value,
+                        mediaBatch: document.getElementById(`t_mbatch_${i}`).value,
+                        seedRate: document.getElementById(`t_rate_${i}`).value,
+                        expDuration: document.getElementById(`t_dur_${i}`).value,
+                        targetYield: document.getElementById(`t_yield_${i}`).value,
+                        hasEmerged: false 
+                    };
+                    
+                    const existingT = existingTrays.find(x => x.trayNumber === i);
+                    if(existingT) {
+                        trayObj.actualSeed = existingT.actualSeed;
+                        trayObj.preHarvestDecision = existingT.preHarvestDecision;
+                        trayObj.harvestGross = existingT.harvestGross;
+                        trayObj.harvestReject = existingT.harvestReject;
+                        trayObj.harvestMarketable = existingT.harvestMarketable;
+                        trayObj.currentStage = existingT.currentStage; 
+                        trayObj.hasEmerged = existingT.hasEmerged || false;
+                        trayObj.harvestDate = existingT.harvestDate;
+                    }
+                    
+                    await dbPut('trays', trayObj);
+                }
+                
+                if (isEdit) {
+                    navigateTo('MAIN_MENU');
+                } else {
+                    navigateTo('SOWING_RECORD');
+                }
+            });
+        }
+
+        async function renderSowingRecordView() {
+            const cycleData = await dbGet('cycles', currentCycleId);
+            const recordId = `sow_${currentCycleId}`;
+            const existingRecord = await dbGet('records', recordId) || {};
+            
+            const allTrays = await dbGetAll('trays');
+            const trays = allTrays.filter(t => t.cycleId === currentCycleId);
+            trays.sort((a,b) => a.trayNumber - b.trayNumber);
+
+            const isEdit = cycleData.currentStage && !['Registration', 'Sowing'].includes(cycleData.currentStage);
+
+            window.copySowingTray1 = function() {
+                if(trays.length <= 1) return;
+                const t1Id = trays[0].id;
+                const seed = document.getElementById('s_seed_' + t1Id).value;
+                const soak = document.getElementById('s_soak_' + t1Id).value;
+                const ph = document.getElementById('s_ph_' + t1Id).value;
+                const ec = document.getElementById('s_ec_' + t1Id).value;
+                const cover = document.getElementById('s_cover_' + t1Id).value;
+                const weight = document.getElementById('s_weight_' + t1Id).value;
+                const skip = document.getElementById('s_skip_' + t1Id).checked;
+
+                for(let i = 1; i < trays.length; i++) {
+                    const tId = trays[i].id;
+                    document.getElementById('s_seed_' + tId).value = seed;
+                    document.getElementById('s_soak_' + tId).value = soak;
+                    document.getElementById('s_ph_' + tId).value = ph;
+                    document.getElementById('s_ec_' + tId).value = ec;
+                    document.getElementById('s_cover_' + tId).value = cover;
+                    document.getElementById('s_weight_' + tId).value = weight;
+                    document.getElementById('s_skip_' + tId).checked = skip;
+                }
+            };
+
+            container.innerHTML = `
+                <h2>Sowing Record</h2>
+                <form id="sowing-form">
+                    
+                    <h3>1. Global Parameters & SOPs</h3>
+                    <div class="grid-2">
+                        <div class="form-group"><label>Actual Sowing Date</label><input type="date" id="s-date" value="${existingRecord.date || ''}" required></div>
+                        <div class="form-group"><label>Actual Sowing Time</label><input type="time" id="s-time" value="${existingRecord.time || ''}" required></div>
+                    </div>
+                    <div class="record-card">
+                        <label style="display:flex; align-items:center; gap:10px; font-weight:normal; font-size:14px; text-transform:none;">
+                            <input type="checkbox" id="s-sop-tray" ${existingRecord.sopTray ? 'checked' : ''} required> 
+                            All trays washed, sanitized, and drainage verified
+                        </label>
+                        <label style="display:flex; align-items:center; gap:10px; font-weight:normal; font-size:14px; margin-top:10px; text-transform:none;">
+                            <input type="checkbox" id="s-sop-media" ${existingRecord.sopMedia ? 'checked' : ''} required> 
+                            Growing media hydrated uniformly
+                        </label>
+                    </div>
+                    <div class="form-group">
+                        <label>General Seed Quality Observations</label>
+                        <textarea id="s-qual" placeholder="e.g., High purity, no foreign matter...">${existingRecord.seedQual || ''}</textarea>
+                    </div>
+
+                    <h3>2. Tray-Specific Execution & Setup</h3>
+                    ${trays.length > 1 ? `
+                    <div style="text-align: right; margin-bottom: 10px;">
+                        <button type="button" class="btn-outline btn-small" onclick="window.copySowingTray1()">
+                            <span class="material-icons" style="font-size:14px;">content_copy</span> Copy Tray 1 Data to All
+                        </button>
+                    </div>
+                    ` : ''}
+                    <div id="sowing-trays-container" style="display:flex; flex-direction:column; gap:15px;">
+                        ${trays.map(t => {
+                            const tData = existingRecord.traySowData ? existingRecord.traySowData.find(x => x.id === t.id) || {} : {};
+                            return `
+                            <div class="tray-card" style="margin-bottom:0; background:#f9fafb;">
+                                <h4>${t.displayId || t.id} (${t.crop})</h4>
+                                <div class="grid-2">
+                                    <div class="form-group"><label>Actual Seed Sown (g)</label><input type="number" step="0.1" id="s_seed_${t.id}" value="${t.actualSeed || ''}" required></div>
+                                    <div class="form-group"><label>Seed Soak Time (hrs) / Treatment</label><input type="text" id="s_soak_${t.id}" value="${tData.soak || ''}" placeholder="e.g. 8hrs, 3% H2O2"></div>
+                                </div>
+                                <div class="grid-2">
+                                    <div class="form-group"><label>Media pH</label><input type="number" step="0.1" id="s_ph_${t.id}" value="${tData.ph || ''}"></div>
+                                    <div class="form-group"><label>Media EC</label><input type="number" step="0.1" id="s_ec_${t.id}" value="${tData.ec || ''}"></div>
+                                </div>
+                                <div class="grid-2">
+                                    <div class="form-group"><label>Cover Method</label>
+                                        <select id="s_cover_${t.id}">
+                                            <option ${tData.cover==='Direct Stacking (Nested directly on seeds)'?'selected':''}>Direct Stacking (Nested directly on seeds)</option>
+                                            <option ${tData.cover==='Inverted Tray (Weighted / Stacked on top)'?'selected':''}>Inverted Tray (Weighted / Stacked on top)</option>
+                                            <option ${tData.cover==='Inverted Tray'?'selected':''}>Inverted Tray</option>
+                                            <option ${tData.cover==='Blackout Dome'?'selected':''}>Blackout Dome</option>
+                                            <option ${tData.cover==='Clear Dome'?'selected':''}>Clear Dome</option>
+                                            <option ${tData.cover==='Plastic Film'?'selected':''}>Plastic Film</option>
+                                            <option ${tData.cover==='None'?'selected':''}>None</option>
+                                        </select>
+                                    </div>
+                                    <div class="form-group"><label>Weight Applied (kg)</label><input type="number" step="0.1" id="s_weight_${t.id}" value="${tData.weight || ''}" placeholder="0"></div>
+                                </div>
+                                <div class="form-group" style="display:flex; align-items:center; gap:8px; margin-top:10px;">
+                                    <input type="checkbox" id="s_skip_${t.id}" ${tData.skipBlackout ? 'checked' : ''} style="width:20px;height:20px;">
+                                    <label style="margin:0; font-size:14px; color:var(--text-main); cursor:pointer;" for="s_skip_${t.id}">Skip Dark Room (Send directly to Light Phase)</label>
+                                </div>
+                            </div>`;
+                        }).join('')}
+                    </div>
+
+                    <div class="book-navigation">
+                        <button type="button" class="btn-outline" onclick="navigateTo('${isEdit ? 'MAIN_MENU' : 'CYCLE_REGISTRATION'}')">← BACK</button>
+                        <button type="submit">${isEdit ? 'SAVE UPDATES' : 'SAVE SOWING RECORD'}</button>
+                    </div>
+                </form>
+            `;
+            
+            if(!existingRecord.date) document.getElementById('s-date').value = new Date().toISOString().split('T')[0];
+
+            document.getElementById('sowing-form').addEventListener('submit', async (e) => {
+                e.preventDefault();
+                let traySowData = [];
+                
+                for(let t of trays) {
+                    t.actualSeed = document.getElementById(`s_seed_${t.id}`).value;
+                    const skip = document.getElementById(`s_skip_${t.id}`).checked;
+                    
+                    if (!t.currentStage || t.currentStage === 'Blackout') {
+                        t.currentStage = skip ? 'Growth' : 'Blackout'; 
+                    }
+                    
+                    await dbPut('trays', t);
+                    
+                    traySowData.push({
+                        id: t.id,
+                        displayId: t.displayId || t.id,
+                        crop: t.crop,
+                        actualSeed: t.actualSeed,
+                        soak: document.getElementById(`s_soak_${t.id}`).value,
+                        ph: document.getElementById(`s_ph_${t.id}`).value,
+                        ec: document.getElementById(`s_ec_${t.id}`).value,
+                        cover: document.getElementById(`s_cover_${t.id}`).value,
+                        weight: document.getElementById(`s_weight_${t.id}`).value,
+                        skipBlackout: skip
+                    });
+                }
+
+                await dbPut('records', { 
+                    id: recordId, 
+                    cycleId: currentCycleId, 
+                    type: 'SOWING', 
+                    sopTray: document.getElementById('s-sop-tray').checked,
+                    sopMedia: document.getElementById('s-sop-media').checked,
+                    date: document.getElementById('s-date').value, 
+                    time: document.getElementById('s-time').value, 
+                    seedQual: document.getElementById('s-qual').value,
+                    traySowData: traySowData
+                });
+                
+                if (!['Completed', 'Cycle Analysis'].includes(cycleData.currentStage)) {
+                    cycleData.currentStage = 'Active'; 
+                }
+                cycleData.sowingDate = document.getElementById('s-date').value;
+                await dbPut('cycles', cycleData); 
+                navigateTo('MAIN_MENU');
+            });
+        }
+
+        async function renderStageBlackoutView() {
+            const allTrays = await dbGetAll('trays');
+            const blackoutTrays = allTrays.filter(t => t.cycleId === currentCycleId && (t.currentStage === 'Blackout' || !t.currentStage));
+            
+            const allRecords = await dbGetAll('records');
+            const blackoutRecords = allRecords.filter(r => r.cycleId === currentCycleId && r.type === 'DAILY_BLACKOUT').sort((a,b) => new Date(b.date) - new Date(a.date));
+            
+            let traySelectHtml = '';
+            if(blackoutTrays.length > 0) {
+                traySelectHtml = `
+                    <div class="record-card no-print" style="border-left: 4px solid var(--sidebar-bg);">
+                        <h4 style="margin-top:0; color:var(--text-main); font-size:15px; border-bottom:1px solid var(--border-color); padding-bottom:8px;">Tray Management (Move to Light)</h4>
+                        <div style="margin-bottom:15px; background:var(--book-bg); border:1px solid var(--border-color); border-radius:3px;">
+                            ${blackoutTrays.map(t => `
+                                <label class="list-item" style="cursor:pointer; display:flex; gap:10px; align-items:center;">
+                                    <input type="checkbox" class="chk-move-light" value="${t.id}" style="width:18px;height:18px;">
+                                    <div style="flex:1;"><strong>${t.displayId || t.id}</strong> - ${t.crop}</div>
+                                </label>
+                            `).join('')}
+                        </div>
+                        <button class="btn-accent btn-small" onclick="window.moveSelectedToLight()">MOVE SELECTED TRAYS TO GROWTH</button>
+                    </div>
+                `;
+            } else {
+                traySelectHtml = `<div class="system-msg no-print">All trays in this batch have been moved to the Light/Growth phase.</div>`;
+            }
+
+            window.moveSelectedToLight = async function() {
+                const checkboxes = document.querySelectorAll('.chk-move-light:checked');
+                if(checkboxes.length === 0) return alert("Please select at least one tray to move.");
+                for(let cb of checkboxes) {
+                    const t = await dbGet('trays', cb.value);
+                    t.currentStage = 'Growth';
+                    await dbPut('trays', t);
+                }
+                alert("Selected trays moved to Growth phase!");
+                navigateTo('MAIN_MENU');
+            };
+            
+            let logHtml = blackoutRecords.map(r => `
+                <div class="record-card">
+                    <div style="float:right; display:flex; gap:10px;">
+                        <button class="btn-outline btn-small" onclick="navigateTo('DAILY_RECORD_FORM', {stage: 'BLACKOUT', recordId: '${r.id}'})"><span class="material-icons" style="font-size:14px;">edit</span> EDIT</button>
+                        <button class="btn-danger btn-small" onclick="deleteRecord('${r.id}', 'STAGE_BLACKOUT')"><span class="material-icons" style="font-size:14px;">delete</span></button>
+                    </div>
+                    <strong>${r.date} ${r.time}</strong> (Day ${r.prodDay})<br>
+                    <div style="margin-top:5px; font-size:13px;">Temp: ${r.temp}°C | RH: ${r.rh}% | VPD: ${r.vpd} kPa | Rack Fan: ${r.fanStatus || 'N/A'}</div>
+                    ${(!r.integrity || !r.noRisks || !r.equipNormal) ? `<span style="color:var(--danger); font-weight:bold; margin-top:5px; display:inline-block; font-size:13px;">⚠️ Exception Noted in Checklist</span><br>` : ''}
+                    <div style="margin-top:5px; font-size:13px;">Obs: ${r.remarks || 'None'}</div>
+                </div>
+            `).join('');
+
+            container.innerHTML = `
+                <h2>Blackout / Establishment</h2>
+                
+                ${traySelectHtml}
+
+                <div class="system-msg no-print" style="border-left-color: var(--text-muted); color: var(--text-main);">RULE: Record external environmental data only.</div>
+                <div style="margin-bottom: 20px; display:flex; flex-wrap:wrap; gap:10px; justify-content:space-between;" class="no-print">
+                    <button class="btn-outline" onclick="navigateTo('MAIN_MENU')">← BACK TO DASHBOARD</button>
+                    <button class="btn-outline" onclick="navigateTo('DAILY_RECORD_FORM', {stage: 'BLACKOUT'})">LOG BLACKOUT OBSERVATION</button>
+                </div>
+                <h3>Blackout Logs</h3>
+                ${logHtml || '<p style="color:var(--text-muted);">No observations recorded yet.</p>'}
+            `;
+        }
+
+        async function renderStageGrowthView() {
+            const allTrays = await dbGetAll('trays');
+            const growthTrays = allTrays.filter(t => t.cycleId === currentCycleId && t.currentStage === 'Growth');
+
+            const allRecords = await dbGetAll('records');
+            const growthRecords = allRecords.filter(r => r.cycleId === currentCycleId && r.type === 'DAILY_GROWTH').sort((a,b) => new Date(b.date) - new Date(a.date));
+
+            const getTrayShortName = (tId, tDisp) => {
+                const str = tDisp || tId;
+                return str.includes('-') ? str.split('-').pop() : str;
+            };
+
+            let traySelectHtml = '';
+            if(growthTrays.length > 0) {
+                traySelectHtml = `
+                    <div class="record-card no-print" style="border-left: 4px solid #b45309;">
+                        <h4 style="margin-top:0; color:#b45309; font-size:15px; border-bottom:1px solid var(--border-color); padding-bottom:8px;">Tray Management (In Light Phase)</h4>
+                        <div style="margin-bottom:15px; background:var(--book-bg); border:1px solid var(--border-color); border-radius:3px;">
+                            ${growthTrays.map(t => `
+                                <label class="list-item" style="cursor:pointer; display:flex; gap:10px; align-items:center;">
+                                    <input type="checkbox" class="chk-revert-blackout" value="${t.id}" style="width:18px;height:18px;">
+                                    <div style="flex:1;"><strong>${t.displayId || t.id}</strong> - ${t.crop}</div>
+                                </label>
+                            `).join('')}
+                        </div>
+                        <button class="btn-outline btn-small" onclick="window.revertSelectedToBlackout()">↶ REVERT SELECTED BACK TO BLACKOUT</button>
+                    </div>
+                `;
+            } else {
+                traySelectHtml = `<div class="system-msg no-print">No trays are currently in the Growth/Light phase.</div>`;
+            }
+
+            window.revertSelectedToBlackout = async function() {
+                const checkboxes = document.querySelectorAll('.chk-revert-blackout:checked');
+                if(checkboxes.length === 0) return alert("Please select at least one tray to revert.");
+                if(!confirm("Are you sure you want to move these trays back to the Blackout phase?")) return;
+                for(let cb of checkboxes) {
+                    const t = await dbGet('trays', cb.value);
+                    t.currentStage = 'Blackout';
+                    await dbPut('trays', t);
+                }
+                alert("Selected trays reverted to Blackout phase.");
+                navigateTo('MAIN_MENU');
+            };
+
+            let logHtml = growthRecords.map(r => `
+                <div class="record-card">
+                    <div style="float:right; display:flex; gap:10px;">
+                        <button class="btn-outline btn-small" onclick="navigateTo('DAILY_RECORD_FORM', {stage: 'GROWTH', recordId: '${r.id}'})"><span class="material-icons" style="font-size:14px;">edit</span> EDIT</button>
+                        <button class="btn-danger btn-small" onclick="deleteRecord('${r.id}', 'STAGE_GROWTH')"><span class="material-icons" style="font-size:14px;">delete</span></button>
+                    </div>
+                    <strong>${r.date} ${r.time}</strong> (Day ${r.prodDay})<br>
+                    <div style="margin-top:5px; font-size:13px;">Env: ${r.temp}°C, ${r.rh}%, VPD ${r.vpd} kPa | Light: ${r.ppfd} µmol, DLI ${r.dli} | Rack Fan: ${r.fanStatus || 'N/A'}</div>
+                    <div style="margin-top:5px; font-size:13px;">Irrigation: ${r.waterMethod} (${r.waterDur || '-'}) | pH: ${r.ph || '-'} | EC: ${r.ec || '-'} | Media: ${r.moistureCond}</div>
+                    ${(!r.chkCanopy || !r.chkStretch || !r.chkRoots || !r.chkSafety) ? `<span style="color:var(--danger); font-weight:bold; margin-top:5px; display:inline-block; font-size:13px;">⚠️ Exception Noted in Checklist</span><br>` : ''}
+                    <div style="margin-top:5px; font-size:13px;">Obs: ${r.remarks || 'None'}</div>
+                    <div style="font-size: 12px; color: var(--text-muted); margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border-color);">
+                        ${r.trayLogs && r.trayLogs.length > 0 ? 'Heights: ' + r.trayLogs.map(t => {
+                            if (t.isSeed) return `<strong>${getTrayShortName(t.id, t.displayId)}</strong>: Seed`;
+                            return `<strong>${getTrayShortName(t.id, t.displayId)}</strong>: ${t.height||'-'}cm`;
+                        }).join(' | ') : ''}
+                    </div>
+                </div>
+            `).join('');
+
+            container.innerHTML = `
+                <h2>Growth / Light Phase</h2>
+                
+                ${traySelectHtml}
+
+                <div style="margin-bottom: 20px; display:flex; flex-wrap:wrap; gap:10px; justify-content:space-between;" class="no-print">
+                    <button class="btn-outline" onclick="navigateTo('MAIN_MENU')">← BACK TO DASHBOARD</button>
+                    <button class="btn-outline" onclick="navigateTo('DAILY_RECORD_FORM', {stage: 'GROWTH'})">LOG DAILY GROWTH RECORD</button>
+                </div>
+                <h3>Daily Growth Logs</h3>
+                ${logHtml || '<p style="color:var(--text-muted);">No daily records yet.</p>'}
+            `;
+        }
+
+        async function renderDailyRecordForm(stage, recordId = null) {
+            const isBlackout = (stage === 'BLACKOUT');
+            const cycleData = await dbGet('cycles', currentCycleId);
+            
+            const allTrays = await dbGetAll('trays');
+            const activeTrays = allTrays.filter(t => {
+                if (t.cycleId !== currentCycleId) return false;
+                if (isBlackout) return (t.currentStage === 'Blackout' || !t.currentStage);
+                return t.currentStage === 'Growth';
+            });
+            activeTrays.sort((a,b) => a.trayNumber - b.trayNumber);
+
+            const exRec = recordId ? await dbGet('records', recordId) : {};
+            
+            let prodDay = exRec.prodDay;
+            if (prodDay === undefined) {
+                if (cycleData.sowingDate) {
+                    const todayStr = new Date().toISOString().split('T')[0];
+                    prodDay = calcDay(cycleData.sowingDate, todayStr);
+                } else {
+                    prodDay = 0;
+                }
+            }
+
+            const getTrayHeight = (tid) => {
+                if(!exRec.trayLogs) return '';
+                const f = exRec.trayLogs.find(x => x.id === tid);
+                return f ? f.height : '';
+            };
+
+            container.innerHTML = `
+                <div style="display:flex; justify-content:space-between; align-items:flex-end; border-bottom:2px solid var(--primary); padding-bottom:8px; margin-bottom:25px;">
+                    <h2 style="margin:0; border:none; padding:0;">${recordId ? 'Edit' : 'New'} ${isBlackout ? 'Blackout' : 'Growth'} Record - Day <span id="dynamic-day-heading">${prodDay}</span></h2>
+                </div>
+                <form id="daily-form">
+                    <div class="grid-3">
+                        <div class="form-group"><label>Date</label><input type="date" id="d-date" value="${exRec.date || ''}" required></div>
+                        <div class="form-group"><label>Time</label><input type="time" id="d-time" value="${exRec.time || ''}" required></div>
+                        <div class="form-group"><label>Production Day</label><input type="number" id="d-day" value="${prodDay}" readonly></div>
+                    </div>
+                    
+                    ${isBlackout ? `
+                    <h3>1. Daily Integrity Checklist</h3>
+                    <div class="record-card">
+                        <label style="display:flex; align-items:center; gap:10px; font-weight:normal; margin-bottom:8px; text-transform:none;"><input type="checkbox" id="d-chk-int" ${exRec.id && !exRec.integrity ? '' : 'checked'}> Blackout Integrity Maintained (Covers secure, no light leaks)</label>
+                        <label style="display:flex; align-items:center; gap:10px; font-weight:normal; margin-bottom:8px; text-transform:none;"><input type="checkbox" id="d-chk-risk" ${exRec.id && !exRec.noRisks ? '' : 'checked'}> No External Risks Detected (No odours, pests, or edge mold)</label>
+                        <label style="display:flex; align-items:center; gap:10px; font-weight:normal; text-transform:none;"><input type="checkbox" id="d-chk-equip" ${exRec.id && !exRec.equipNormal ? '' : 'checked'}> Facility Equipment Normal (Climate/Power stable)</label>
+                    </div>
+                    ` : `
+                    <h3>1. Daily Health & Quality Checklist</h3>
+                    <div class="record-card">
+                        <label style="display:flex; align-items:center; gap:10px; font-weight:normal; margin-bottom:8px; text-transform:none;"><input type="checkbox" id="d-chk-canopy" ${exRec.id && !exRec.chkCanopy ? '' : 'checked'}> Canopy color, density, and growth uniformity are normal.</label>
+                        <label style="display:flex; align-items:center; gap:10px; font-weight:normal; margin-bottom:8px; text-transform:none;"><input type="checkbox" id="d-chk-stretch" ${exRec.id && !exRec.chkStretch ? '' : 'checked'}> No signs of excessive stretching, lodging, or seed-hull retention.</label>
+                        <label style="display:flex; align-items:center; gap:10px; font-weight:normal; margin-bottom:8px; text-transform:none;"><input type="checkbox" id="d-chk-roots" ${exRec.id && !exRec.chkRoots ? '' : 'checked'}> Roots appear white/healthy with no abnormal odors.</label>
+                        <label style="display:flex; align-items:center; gap:10px; font-weight:normal; text-transform:none;"><input type="checkbox" id="d-chk-safety" ${exRec.id && !exRec.chkSafety ? '' : 'checked'}> Food Safety: No mold, rot, pests, or algae detected.</label>
+                    </div>
+                    `}
+
+                    <h3>${isBlackout ? '2' : '2'}. Environment ${!isBlackout ? '& Light' : ''}</h3>
+                    <div class="grid-4">
+                        <div class="form-group"><label>Air Temp (°C)</label><input type="number" step="0.1" id="d-temp" value="${exRec.temp || ''}"></div>
+                        <div class="form-group"><label>Relative Humidity (%)</label><input type="number" id="d-rh" value="${exRec.rh || ''}"></div>
+                        <div class="form-group"><label>VPD [AUTO] (kPa)</label><input type="text" id="d-vpd" value="${exRec.vpd || ''}" readonly placeholder="Auto"></div>
+                        <div class="form-group">
+                            <label>Rack Fan Status</label>
+                            <select id="d-fan">
+                                <option ${exRec.fanStatus==='24/7'?'selected':''}>24/7</option>
+                                <option ${exRec.fanStatus==='On with Lights'?'selected':''}>On with Lights</option>
+                                <option ${exRec.fanStatus==='Separate Timer'?'selected':''}>Separate Timer</option>
+                                <option ${exRec.fanStatus==='Off'?'selected':''}>Off</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    ${!isBlackout ? `
+                    <div class="grid-3">
+                        <div class="form-group"><label>PPFD (µmol/m²/s)</label><input type="number" id="d-ppfd" value="${exRec.ppfd || ''}"></div>
+                        <div class="form-group"><label>Photoperiod (Hours)</label><input type="number" step="0.5" id="d-photo" value="${exRec.photo || ''}"></div>
+                        <div class="form-group"><label>DLI [AUTO]</label><input type="text" id="d-dli" value="${exRec.dli || ''}" readonly placeholder="Auto"></div>
+                    </div>
+                    <h3>3. Moisture & Irrigation</h3>
+                    <div class="grid-3">
+                        <div class="form-group">
+                            <label>Media Moisture</label>
+                            <select id="d-moist">
+                                <option ${exRec.moistureCond==='Normal'?'selected':''}>Normal</option>
+                                <option ${exRec.moistureCond==='Dry (Needs Water)'?'selected':''}>Dry (Needs Water)</option>
+                                <option ${exRec.moistureCond==='Wet (Saturated)'?'selected':''}>Wet (Saturated)</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Watering Method</label>
+                            <select id="d-water-method">
+                                <option ${exRec.waterMethod==='None'?'selected':''}>None</option>
+                                <option ${exRec.waterMethod==='Bottom Water'?'selected':''}>Bottom Water</option>
+                                <option ${exRec.waterMethod==='Top Water'?'selected':''}>Top Water</option>
+                                <option ${exRec.waterMethod==='Ebb & Flood'?'selected':''}>Ebb & Flood</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Freq & Duration</label>
+                            <input type="text" id="d-water-dur" value="${exRec.waterDur || ''}" placeholder="e.g., 5 mins, 2x/day">
+                        </div>
+                    </div>
+                    <div class="grid-2">
+                        <div class="form-group"><label>Irrigation pH</label><input type="number" step="0.1" id="d-ir-ph" value="${exRec.ph || ''}"></div>
+                        <div class="form-group"><label>Irrigation EC</label><input type="number" step="0.1" id="d-ir-ec" value="${exRec.ec || ''}"></div>
+                    </div>
+                    
+                    <h3>4. Tray-Wise Growth Assessment</h3>
+                    <div style="display:flex; flex-direction:column; gap:10px;">
+                        ${activeTrays.map(t => {
+                            const isEmerged = t.hasEmerged;
+                            return `
+                            <div class="list-item" style="display:flex; gap:10px; flex-wrap:wrap; border-radius:3px;">
+                                <div style="flex: 1; min-width:120px;">
+                                    <strong style="font-size:14px;">${t.displayId || t.id}</strong><br><span class="subtitle">${t.crop}</span>
+                                </div>
+                                ${!isEmerged ? `
+                                    <div style="display:flex; align-items:center; gap:8px;">
+                                        <input type="checkbox" id="dh_emerged_${t.id}" onchange="document.getElementById('dh_wrap_${t.id}').style.display = this.checked ? 'block' : 'none'" style="width:16px;height:16px;">
+                                        <label for="dh_emerged_${t.id}" style="margin:0; cursor:pointer;">Mark Emerged</label>
+                                    </div>
+                                    <div id="dh_wrap_${t.id}" style="display: none;">
+                                        <input type="number" step="0.1" id="dh_height_${t.id}" value="${getTrayHeight(t.id)}" placeholder="Height (cm)" style="width:110px;">
+                                    </div>
+                                ` : `
+                                    <div>
+                                        <input type="number" step="0.1" id="dh_height_${t.id}" value="${getTrayHeight(t.id)}" placeholder="Height (cm)" style="width:110px;">
+                                    </div>
+                                `}
+                            </div>
+                            `;
+                        }).join('')}
+                    </div>
+                    ` : ''}
+
+                    <div class="form-group" style="margin-top:20px;">
+                        <label>Abnormalities, Deviations & Corrective Actions</label>
+                        <textarea id="d-remarks" placeholder="${isBlackout ? 'If any checklist box is unchecked, explain the issue and action taken here...' : ''}">${exRec.remarks || ''}</textarea>
+                    </div>
+                    <div class="book-navigation"><button type="button" class="btn-outline" onclick="navigateTo('${isBlackout ? 'STAGE_BLACKOUT' : 'STAGE_GROWTH'}')">← CANCEL</button><button type="submit">SAVE RECORD</button></div>
+                </form>
+            `;
+            
+            if(!exRec.date) document.getElementById('d-date').value = new Date().toISOString().split('T')[0];
+
+            document.getElementById('d-date').addEventListener('change', (e) => {
+                if (cycleData.sowingDate) {
+                    const calculatedDay = calcDay(cycleData.sowingDate, e.target.value);
+                    document.getElementById('d-day').value = calculatedDay;
+                    const dynamicHeading = document.getElementById('dynamic-day-heading');
+                    if (dynamicHeading) {
+                        dynamicHeading.innerText = calculatedDay;
+                    }
+                }
+            });
+            
+            document.getElementById('d-temp').addEventListener('input', () => document.getElementById('d-vpd').value = calculateVPD(document.getElementById('d-temp').value, document.getElementById('d-rh').value));
+            document.getElementById('d-rh').addEventListener('input', () => document.getElementById('d-vpd').value = calculateVPD(document.getElementById('d-temp').value, document.getElementById('d-rh').value));
+
+            if (!isBlackout) {
+                document.getElementById('d-ppfd').addEventListener('input', () => document.getElementById('d-dli').value = calculateDLI(document.getElementById('d-ppfd').value, document.getElementById('d-photo').value));
+                document.getElementById('d-photo').addEventListener('input', () => document.getElementById('d-dli').value = calculateDLI(document.getElementById('d-ppfd').value, document.getElementById('d-photo').value));
+            }
+
+            document.getElementById('daily-form').addEventListener('submit', async (e) => {
+                e.preventDefault();
+
+                if (!isBlackout) {
+                    for(let t of activeTrays) {
+                        const emergedBox = document.getElementById(`dh_emerged_${t.id}`);
+                        if (emergedBox && emergedBox.checked && !t.hasEmerged) {
+                            t.hasEmerged = true;
+                            await dbPut('trays', t);
+                        }
+                    }
+                }
+
+                const rec = { 
+                    id: recordId || `rec_${Date.now()}`,
+                    cycleId: currentCycleId, 
+                    type: isBlackout ? 'DAILY_BLACKOUT' : 'DAILY_GROWTH', 
+                    date: document.getElementById('d-date').value, 
+                    time: document.getElementById('d-time').value, 
+                    prodDay: document.getElementById('d-day').value, 
+                    temp: document.getElementById('d-temp').value, 
+                    rh: document.getElementById('d-rh').value, 
+                    vpd: document.getElementById('d-vpd').value, 
+                    fanStatus: document.getElementById('d-fan').value,
+                    remarks: document.getElementById('d-remarks').value 
+                };
+                
+                if(isBlackout) {
+                    rec.integrity = document.getElementById('d-chk-int').checked;
+                    rec.noRisks = document.getElementById('d-chk-risk').checked;
+                    rec.equipNormal = document.getElementById('d-chk-equip').checked;
+                } else { 
+                    rec.chkCanopy = document.getElementById('d-chk-canopy').checked;
+                    rec.chkStretch = document.getElementById('d-chk-stretch').checked;
+                    rec.chkRoots = document.getElementById('d-chk-roots').checked;
+                    rec.chkSafety = document.getElementById('d-chk-safety').checked;
+                    
+                    rec.ppfd = document.getElementById('d-ppfd').value; 
+                    rec.photo = document.getElementById('d-photo').value; 
+                    rec.dli = document.getElementById('d-dli').value; 
+                    
+                    rec.moistureCond = document.getElementById('d-moist').value;
+                    rec.waterMethod = document.getElementById('d-water-method').value;
+                    rec.waterDur = document.getElementById('d-water-dur').value;
+                    rec.ph = document.getElementById('d-ir-ph').value;
+                    rec.ec = document.getElementById('d-ir-ec').value;
+                    
+                    rec.trayLogs = activeTrays.map(t => {
+                        const heightInput = document.getElementById(`dh_height_${t.id}`);
+                        return {
+                            id: t.id,
+                            displayId: t.displayId || t.id,
+                            isSeed: !t.hasEmerged, 
+                            height: heightInput ? heightInput.value : ''
+                        };
+                    });
+                }
+                await dbPut('records', rec); navigateTo(isBlackout ? 'STAGE_BLACKOUT' : 'STAGE_GROWTH');
+            });
+        }
+
+        async function renderPreHarvestView() {
+            const allRecords = await dbGetAll('records');
+            const preRecs = allRecords.filter(r => r.cycleId === currentCycleId && r.type === 'PRE_HARVEST').sort((a,b) => new Date(b.date) - new Date(a.date));
+            const record = preRecs[0] || {};
+            
+            const allTrays = await dbGetAll('trays');
+            const activeTrays = allTrays.filter(t => t.cycleId === currentCycleId && t.currentStage === 'Growth');
+            activeTrays.sort((a,b) => a.trayNumber - b.trayNumber);
+
+            const getColor = (val) => val && val.includes('Reject') ? 'var(--danger)' : val && val.includes('Delay') ? '#d35400' : 'var(--primary)';
+
+            let preHistoryHtml = '';
+            if(preRecs.length > 0) {
+                preHistoryHtml = '<h3 style="margin-top:40px; border-top:2px solid var(--border-color); padding-top:20px;">Assessment History</h3>';
+                preRecs.forEach((pr, idx) => {
+                    preHistoryHtml += `
+                    <div class="record-card">
+                        <div style="float:right;">
+                            <button type="button" class="btn-danger btn-small" onclick="deleteRecord('${pr.id}', 'PRE_HARVEST')"><span class="material-icons" style="font-size:14px;">delete</span></button>
+                        </div>
+                        <strong>Assessment ${preRecs.length - idx} - ${pr.date}</strong><br>
+                        <div style="margin-top:5px; font-size:13px;">Clean: ${pr.chkClean?'Yes':'No'} | Packaging: ${pr.chkPack?'Yes':'No'} | Contam Free: ${pr.chkContam?'Yes':'No'}</div>
+                        <div style="margin-top:5px; font-size:13px;">Remarks: ${pr.remarks || 'None'}</div>
+                    </div>`;
+                });
+            }
+
+            container.innerHTML = `
+                <h2>Pre-Harvest Assessment</h2>
+                <form id="ph-form">
+                    
+                    <h3>1. Food Safety & Preparation Checklist</h3>
+                    <div class="record-card">
+                        <label style="display:flex; align-items:center; gap:10px; font-weight:normal; margin-bottom:8px; text-transform:none;">
+                            <input type="checkbox" id="ph-chk-clean" ${record.chkClean ? 'checked' : ''} required> Hands/Gloves, Harvest Tools, and Surfaces are clean and sanitized.
+                        </label>
+                        <label style="display:flex; align-items:center; gap:10px; font-weight:normal; margin-bottom:8px; text-transform:none;">
+                            <input type="checkbox" id="ph-chk-pack" ${record.chkPack ? 'checked' : ''} required> Packaging materials and clean containers are prepared.
+                        </label>
+                        <label style="display:flex; align-items:center; gap:10px; font-weight:normal; text-transform:none;">
+                            <input type="checkbox" id="ph-chk-contam" ${record.chkContam ? 'checked' : ''} required> No visible pest, microbial, or environmental contamination in harvest area.
+                        </label>
+                    </div>
+
+                    <h3>2. Crop Maturity Decision</h3>
+                    <div class="grid-2">
+                        <div class="form-group"><label>Assessment Date</label><input type="date" id="ph-date" value="${new Date().toISOString().split('T')[0]}" required></div>
+                    </div>
+                    
+                    ${activeTrays.length > 1 ? `
+                    <div style="text-align: right; margin-bottom: 10px;">
+                        <button type="button" class="btn-outline btn-small" onclick="const v = document.getElementById('ph_dec_${activeTrays[0].id}').value; const c = document.getElementById('ph_dec_${activeTrays[0].id}').style.color; document.querySelectorAll('.ph-dec-select').forEach(s => { s.value = v; s.style.color = c; });">
+                            <span class="material-icons" style="font-size:14px;">content_copy</span> Mark All Same as Tray 1
+                        </button>
+                    </div>
+                    ` : ''}
+
+                    <table style="margin-top: 10px;">
+                        <tr><th>Tray ID</th><th>Crop</th><th>Maturity Decision</th></tr>
+                        ${activeTrays.map(t => `
+                            <tr>
+                                <td><strong>${t.displayId || t.id}</strong></td>
+                                <td>${t.crop}</td>
+                                <td>
+                                    <select id="ph_dec_${t.id}" class="ph-dec-select" style="font-weight:bold; color:${getColor(t.preHarvestDecision)};" onchange="this.style.color = this.value.includes('Reject') ? 'var(--danger)' : this.value.includes('Delay') ? '#d35400' : 'var(--primary)';">
+                                        <option value="Harvest Ready" ${t.preHarvestDecision === 'Harvest Ready' ? 'selected' : ''}>Harvest Ready</option>
+                                        <option value="Delay (Requires more growth)" ${t.preHarvestDecision === 'Delay (Requires more growth)' ? 'selected' : ''}>Delay (Requires more growth)</option>
+                                        <option value="Over-mature" ${t.preHarvestDecision === 'Over-mature' ? 'selected' : ''}>Over-mature</option>
+                                        <option value="Reject / Isolate" ${t.preHarvestDecision === 'Reject / Isolate' ? 'selected' : ''}>Reject / Isolate</option>
+                                    </select>
+                                </td>
+                            </tr>
+                        `).join('')}
+                    </table>
+
+                    <div class="form-group">
+                        <label>Remarks & Deviations</label>
+                        <textarea id="ph-remarks" placeholder="Notes on maturity, isolated trays, or food safety deviations..."></textarea>
+                    </div>
+
+                    <div class="book-navigation">
+                        <button type="button" class="btn-outline" onclick="navigateTo('MAIN_MENU')">← BACK TO DASHBOARD</button>
+                        <button type="submit">SAVE ASSESSMENTS</button>
+                    </div>
+                </form>
+                ${preHistoryHtml}
+            `;
+
+            document.getElementById('ph-form').addEventListener('submit', async (e) => {
+                e.preventDefault();
+                for(let t of activeTrays) {
+                    t.preHarvestDecision = document.getElementById(`ph_dec_${t.id}`).value;
+                    await dbPut('trays', t);
+                }
+
+                await dbPut('records', { 
+                    id: `pre_${currentCycleId}_${Date.now()}`, 
+                    cycleId: currentCycleId, 
+                    type: 'PRE_HARVEST', 
+                    date: document.getElementById('ph-date').value, 
+                    chkClean: document.getElementById('ph-chk-clean').checked,
+                    chkPack: document.getElementById('ph-chk-pack').checked,
+                    chkContam: document.getElementById('ph-chk-contam').checked,
+                    remarks: document.getElementById('ph-remarks').value
+                });
+
+                const cycle = await dbGet('cycles', currentCycleId);
+                if (cycle.currentStage !== 'Completed' && cycle.currentStage !== 'Cycle Analysis') {
+                    cycle.currentStage = 'Active'; 
+                    await dbPut('cycles', cycle);
+                }
+                navigateTo('MAIN_MENU');
+            });
+        }
+
+        async function renderHarvestView() {
+            const allTrays = await dbGetAll('trays');
+            const harvestTrays = allTrays.filter(t => t.cycleId === currentCycleId && (['Harvest Ready', 'Over-mature'].includes(t.preHarvestDecision) || t.currentStage === 'Harvested'));
+            harvestTrays.sort((a,b) => a.trayNumber - b.trayNumber);
+            
+            const allRecords = await dbGetAll('records');
+            const harvRecs = allRecords.filter(r => r.cycleId === currentCycleId && r.type === 'HARVEST').sort((a,b) => new Date(b.date) - new Date(a.date));
+            const harvRecord = harvRecs[0] || {};
+
+            let harvHistoryHtml = '';
+            if(harvRecs.length > 0) {
+                harvHistoryHtml = '<h3 style="margin-top:40px; border-top:2px solid var(--border-color); padding-top:20px;">Harvest History</h3>';
+                harvRecs.forEach((hr, idx) => {
+                    harvHistoryHtml += `
+                    <div class="record-card">
+                        <div style="float:right;">
+                            <button type="button" class="btn-danger btn-small" onclick="deleteRecord('${hr.id}', 'HARVEST')"><span class="material-icons" style="font-size:14px;">delete</span></button>
+                        </div>
+                        <strong>Harvest Event ${harvRecs.length - idx} - ${hr.date}</strong><br>
+                        <div style="margin-top:5px; font-size:13px;">SOPs Followed: Yes | Event Gross Yield: ${hr.totalGross}g | Event Marketable Yield: ${hr.totalMarketable}g</div>
+                        <div style="margin-top:5px; font-size:13px;">Efficiency: ${hr.marketablePerc}%</div>
+                    </div>`;
+                });
+            }
+
+            container.innerHTML = `
+                <h2>Harvest Record</h2>
+                <form id="hv-form">
+                    
+                    <h3>1. Harvest SOP Verification</h3>
+                    <div class="record-card">
+                        <label style="display:flex; align-items:center; gap:10px; font-weight:normal; margin-bottom:8px; text-transform:none;">
+                            <input type="checkbox" id="hv-chk-tools" ${harvRecord.chkTools ? 'checked' : ''} required> Tools sanitized before cutting. Product collected safely.
+                        </label>
+                        <label style="display:flex; align-items:center; gap:10px; font-weight:normal; text-transform:none;">
+                            <input type="checkbox" id="hv-chk-media" ${harvRecord.chkMedia ? 'checked' : ''} required> Excess media and damaged material removed during harvest.
+                        </label>
+                    </div>
+
+                    <h3>2. Tray-Wise Yield (grams)</h3>
+                    <div class="system-msg">Leave trays blank if they are not being harvested today.</div>
+                    <div class="form-group" style="max-width:300px;"><label>Harvest Date</label><input type="date" id="hv-date" value="${new Date().toISOString().split('T')[0]}" required></div>
+                    
+                    <table>
+                        <tr><th>Tray ID</th><th>Crop</th><th>Gross Wt (g)</th><th>Reject Wt (g)</th><th>Marketable Wt [AUTO]</th><th>Seed:Yield Ratio</th></tr>
+                        ${harvestTrays.map(t => {
+                            const isReady = (t.preHarvestDecision === 'Harvest Ready' || t.preHarvestDecision === 'Over-mature' || t.currentStage === 'Harvested');
+                            const grossVal = t.currentStage === 'Harvested' ? (t.harvestGross||'') : '';
+                            const rejVal = t.currentStage === 'Harvested' ? (t.harvestReject||'0') : '0';
+                            
+                            const attr = isReady && t.currentStage !== 'Harvested' ? '' : 'readonly tabindex="-1" style="background:#f3f4f6; color:#999; cursor:not-allowed;"';
+                            const statusText = !isReady ? `<div style="font-size:9px; color:var(--danger);">${t.preHarvestDecision || 'Not Ready'}</div>` : '';
+                            
+                            return `
+                            <tr>
+                                <td><strong>${t.displayId || t.id}</strong><br>${statusText}</td>
+                                <td>${t.crop}</td>
+                                <td><input type="number" min="0" step="0.1" class="hv-gross" id="g_${t.id}" value="${grossVal}" ${attr}></td>
+                                <td><input type="number" min="0" step="0.1" class="hv-reject" id="r_${t.id}" value="${rejVal}" ${attr}></td>
+                                <td><input type="number" id="m_${t.id}" value="${t.harvestMarketable||''}" readonly style="font-weight:bold; color:var(--accent);"></td>
+                                <td><input type="number" id="rt_${t.id}" value="${t.actualSeed > 0 && t.harvestMarketable ? (t.harvestMarketable/t.actualSeed).toFixed(1) : ''}" readonly style="font-weight:bold; color:var(--primary);"></td>
+                            </tr>
+                            `;
+                        }).join('')}
+                    </table>
+                    
+                    <div class="grid-4" style="margin-top:20px;">
+                        <div class="calc-box">Total Gross<strong id="tot-gross">0 g</strong></div>
+                        <div class="calc-box">Total Marketable<strong id="tot-mark">0 g</strong></div>
+                        <div class="calc-box">Marketable %<strong id="tot-perc">0 %</strong></div>
+                        <div class="calc-box">Overall Yield Ratio<strong id="tot-ratio" style="color:var(--primary);">0.0</strong></div>
+                    </div>
+
+                    <div class="book-navigation"><button type="button" class="btn-outline" onclick="navigateTo('MAIN_MENU')">← CANCEL / BACK</button><button type="submit">SAVE HARVEST DATA</button></div>
+                </form>
+                ${harvHistoryHtml}
+            `;
+
+            const calcTotals = () => {
+                let tg = 0, tm = 0, ts = 0;
+                harvestTrays.forEach(t => {
+                    const g = parseFloat(document.getElementById(`g_${t.id}`).value) || 0;
+                    const r = parseFloat(document.getElementById(`r_${t.id}`).value) || 0;
+                    const m = Math.max(0, g - r);
+                    const seed = parseFloat(t.actualSeed) || 0;
+                    
+                    document.getElementById(`m_${t.id}`).value = m.toFixed(1);
+                    if(document.getElementById(`rt_${t.id}`)) {
+                        document.getElementById(`rt_${t.id}`).value = seed > 0 ? (m/seed).toFixed(1) : '0.0';
+                    }
+                    
+                    tg += g; tm += m; ts += seed;
+                });
+                document.getElementById('tot-gross').textContent = tg.toFixed(1) + ' g';
+                document.getElementById('tot-mark').textContent = tm.toFixed(1) + ' g';
+                document.getElementById('tot-perc').textContent = tg > 0 ? ((tm/tg)*100).toFixed(1) + ' %' : '0 %';
+                document.getElementById('tot-ratio').textContent = ts > 0 ? (tm/ts).toFixed(1) : '0.0';
+            };
+
+            calcTotals();
+            document.querySelectorAll('.hv-gross, .hv-reject').forEach(el => el.addEventListener('input', calcTotals));
+
+            document.getElementById('hv-form').addEventListener('submit', async (e) => {
+                e.preventDefault();
+                let eventGross = 0, eventMarketable = 0;
+                let harvestedAny = false;
+                
+                for(let t of harvestTrays) {
+                    const gStr = document.getElementById(`g_${t.id}`).value;
+                    const rStr = document.getElementById(`r_${t.id}`).value;
+                    
+                    if(gStr !== "" && rStr !== "" && t.currentStage !== 'Harvested') {
+                        const g = parseFloat(gStr);
+                        const r = parseFloat(rStr);
+                        
+                        if(!isNaN(g) && !isNaN(r)) {
+                            t.harvestGross = g; 
+                            t.harvestReject = r; 
+                            t.harvestMarketable = (g-r);
+                            t.currentStage = 'Harvested';
+                            t.harvestDate = document.getElementById('hv-date').value;
+                            await dbPut('trays', t);
+                            
+                            eventGross += g; 
+                            eventMarketable += (g-r);
+                            harvestedAny = true;
+                        }
+                    }
+                }
+
+                if(harvestedAny) {
+                    await dbPut('records', { 
+                        id: `harv_${currentCycleId}_${Date.now()}`, 
+                        cycleId: currentCycleId, 
+                        type: 'HARVEST', 
+                        date: document.getElementById('hv-date').value, 
+                        chkTools: document.getElementById('hv-chk-tools').checked,
+                        chkMedia: document.getElementById('hv-chk-media').checked,
+                        totalGross: eventGross, 
+                        totalMarketable: eventMarketable, 
+                        marketablePerc: eventGross > 0 ? ((eventMarketable/eventGross)*100).toFixed(1) : 0 
+                    });
+                }
+                
+                const allTraysNow = await dbGetAll('trays');
+                const cycleTraysNow = allTraysNow.filter(t => t.cycleId === currentCycleId);
+                const allDone = cycleTraysNow.every(t => t.currentStage === 'Harvested');
+                
+                if(allDone) {
+                    navigateTo('CYCLE_ANALYSIS');
+                } else {
+                    alert("Harvest saved successfully. Remaining trays are still active.");
+                    navigateTo('MAIN_MENU');
+                }
+            });
+        }
+
+        async function renderCycleAnalysisView() {
+            const record = await dbGet('records', `ana_${currentCycleId}`) || {};
+            const allTrays = await dbGetAll('trays');
+            const trays = allTrays.filter(t => t.cycleId === currentCycleId);
+            trays.sort((a,b) => a.trayNumber - b.trayNumber);
+
+            let taHtml = '';
+            trays.forEach(t => {
+                const target = parseFloat(t.targetYield) || 0;
+                const actual = parseFloat(t.harvestMarketable) || 0;
+                const diff = actual - target;
+                const color = diff >= 0 ? 'var(--accent)' : '#d35400';
+                taHtml += `
+                    <tr>
+                        <td><strong>${t.displayId || t.id}</strong></td>
+                        <td>${t.crop}</td>
+                        <td>${target} g</td>
+                        <td>${actual.toFixed(1)} g</td>
+                        <td style="color:${color}; font-weight:bold;">${diff > 0 ? '+' : ''}${diff.toFixed(1)} g</td>
+                    </tr>
+                `;
+            });
+
+            container.innerHTML = `
+                <h2>Cycle Analysis & Batch Closure</h2>
+                <div class="system-msg">Filing out this root cause analysis will permanently complete and lock this batch.</div>
+                <form id="an-form">
+                    
+                    <h3>1. Target vs. Actual Yield Performance</h3>
+                    <table>
+                        <tr><th>Tray ID</th><th>Crop</th><th>Target Yield</th><th>Actual Marketable</th><th>Variance</th></tr>
+                        ${taHtml}
+                    </table>
+
+                    <h3>2. Deviation & Loss Analysis</h3>
+                    <div class="form-group">
+                        <label>Major Production Problems / Deviations (e.g., Germination loss, mold, harvest loss)</label>
+                        <textarea id="an-prob" required>${record.prob || ''}</textarea>
+                    </div>
+                    <div class="form-group">
+                        <label>Probable Root Cause</label>
+                        <textarea id="an-cause" required>${record.cause || ''}</textarea>
+                    </div>
+                    <div class="form-group">
+                        <label>Scientific Learnings & Corrective Actions for Next Cycle</label>
+                        <textarea id="an-learn" required>${record.learn || ''}</textarea>
+                    </div>
+                    
+                    <div class="book-navigation"><button type="button" class="btn-outline" onclick="navigateTo('MAIN_MENU')">← CANCEL / BACK</button><button type="submit" class="btn-accent">COMPLETE CYCLE & LOCK RECORD</button></div>
+                </form>
+            `;
+
+            document.getElementById('an-form').addEventListener('submit', async (e) => {
+                e.preventDefault();
+                await dbPut('records', { 
+                    id: `ana_${currentCycleId}`, 
+                    cycleId: currentCycleId, 
+                    type: 'ANALYSIS', 
+                    prob: document.getElementById('an-prob').value, 
+                    cause: document.getElementById('an-cause').value, 
+                    learn: document.getElementById('an-learn').value 
+                });
+                const cycle = await dbGet('cycles', currentCycleId);
+                cycle.currentStage = 'Completed'; 
+                await dbPut('cycles', cycle);
+                navigateTo('MAIN_MENU');
+            });
+        }
+
+        async function renderBackupView() {
+            container.innerHTML = `
+                <h2>System Backup & Restore</h2>
+                <div class="record-card">
+                    <h3>Export Backup (JSON)</h3>
+                    <p class="subtitle" style="margin-bottom:15px;">Download a complete offline copy of your entire digital book. Save this file safely.</p>
+                    <button class="btn-outline" onclick="exportData()"><span class="material-icons" style="font-size:16px;">download</span> DOWNLOAD BACKUP</button>
+                </div>
+                <div class="record-card" style="border-color: var(--danger);">
+                    <h3 style="color:var(--danger);">Restore Backup</h3>
+                    <p class="subtitle" style="color:var(--danger); margin-bottom:15px;">Warning: This will overwrite current browser data with the uploaded file.</p>
+                    <input type="file" id="file-import" accept=".json" style="margin-bottom:10px;">
+                    <button class="btn-danger" onclick="importData()"><span class="material-icons" style="font-size:16px;">upload</span> RESTORE FROM FILE</button>
+                </div>
+                <div class="record-card" style="border-color: var(--danger); margin-top: 15px;">
+                    <h3 style="color:var(--danger);">Erase All Data</h3>
+                    <p class="subtitle" style="color:var(--danger); margin-bottom:15px;">Warning: This will permanently delete your profile, all cycles, trays, and records from this browser.</p>
+                    <button class="btn-danger" onclick="eraseAllData()"><span class="material-icons" style="font-size:16px;">delete_forever</span> FACTORY RESET</button>
+                </div>
+                <div class="book-navigation"><button class="btn-outline" onclick="navigateTo('MAIN_MENU')">← BACK TO INDEX</button></div>
+            `;
+        }
+
+        window.exportData = async function() {
+            const data = { config: await dbGetAll('config'), cycles: await dbGetAll('cycles'), trays: await dbGetAll('trays'), records: await dbGetAll('records') };
+            const blob = new Blob([JSON.stringify(data)], {type: 'application/json'});
+            const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+            a.download = `HPA_Logbook_Backup_${new Date().toISOString().split('T')[0]}.json`; a.click();
+        };
+
+        window.importData = function() {
+            const file = document.getElementById('file-import').files[0];
+            if(!file) return alert("Please select a file.");
+            const reader = new FileReader();
+            reader.onload = async (e) => {
+                try {
+                    const data = JSON.parse(e.target.result);
+                    if(confirm(`Restore backup? This will replace all existing cycles in this browser.`)) {
+                        for(let c of data.config) await dbPut('config', c);
+                        for(let cy of data.cycles) await dbPut('cycles', cy);
+                        for(let t of data.trays) await dbPut('trays', t);
+                        for(let r of data.records) await dbPut('records', r);
+                        alert("Restore complete!"); navigateTo('MAIN_MENU');
+                    }
+                } catch(err) { alert("Invalid backup file format."); }
+            };
+            reader.readAsText(file);
+        };
+
+        window.eraseAllData = function() {
+            if(confirm("CRITICAL WARNING: Are you absolutely sure you want to permanently erase ALL data? This includes your profile, cycles, and logs. This cannot be undone.")) {
+                if(confirm("Final confirmation: Click OK to factory reset the logbook.")) {
+                    const stores = ['config', 'cycles', 'trays', 'records'];
+                    const tx = dbInstance.transaction(stores, 'readwrite');
+                    stores.forEach(store => {
+                        tx.objectStore(store).clear();
+                    });
+                    tx.oncomplete = () => {
+                        alert("All data has been erased. The application will now reload.");
+                        window.location.reload();
+                    };
+                }
+            }
+        };
+
+        // --- THE FULL MULTI-PAGE PRINTABLE PDF REPORT ---
+        async function renderReportView(cycleId) {
+            const cycle = await dbGet('cycles', cycleId);
+            const student = await dbGet('config', 'student_profile');
+            
+            const allTrays = await dbGetAll('trays');
+            const trays = allTrays.filter(t => t.cycleId === cycleId);
+            trays.sort((a,b) => a.trayNumber - b.trayNumber);
+            
+            const allRecords = await dbGetAll('records');
+            const records = allRecords.filter(r => r.cycleId === cycleId);
+            
+            const sowRec = records.find(r => r.type === 'SOWING') || {};
+            const anaRec = records.find(r => r.type === 'ANALYSIS') || {};
+            
+            const preRecs = records.filter(r => r.type === 'PRE_HARVEST').sort((a,b) => new Date(a.date) - new Date(b.date));
+            const harvRecs = records.filter(r => r.type === 'HARVEST').sort((a,b) => new Date(a.date) - new Date(b.date));
+            const bLogs = records.filter(r => r.type === 'DAILY_BLACKOUT').sort((a,b) => new Date(a.date) - new Date(b.date));
+            const gLogs = records.filter(r => r.type === 'DAILY_GROWTH').sort((a,b) => new Date(a.date) - new Date(b.date));
+            const allLogs = [...bLogs, ...gLogs];
+
+            let cLabels = [];
+            let cTempVals = [], cRhVals = [], cVpdVals = [], cDliVals = [], cPpfdVals = [];
+
+            allLogs.forEach(l => {
+                cLabels.push(`D${l.prodDay}`);
+                cTempVals.push(parseFloat(l.temp)||0);
+                cRhVals.push(parseFloat(l.rh)||0);
+                cVpdVals.push(parseFloat(l.vpd)||0);
+                cDliVals.push(parseFloat(l.dli)||0);
+                cPpfdVals.push(parseFloat(l.ppfd)||0);
+            });
+
+            const getTrayShortName = (tId, tDisp) => {
+                const str = tDisp || tId;
+                return str.includes('-') ? str.split('-').pop() : str;
+            };
+
+            let preHarvestLogsHtml = '';
+            if (preRecs.length > 0) {
+                preRecs.forEach((pr, index) => {
+                    preHarvestLogsHtml += `
+                        <div style="margin-bottom: 10px; padding: 10px; border: 1px solid var(--border-color); background: #ffffff;">
+                            <strong>Assessment ${index + 1} - ${pr.date || '-'}</strong><br>
+                            <span style="font-size: 10px;">Checklists: Clean Tools/Gloves: ${pr.chkClean?'Pass':'Fail'} | Packaging Ready: ${pr.chkPack?'Pass':'Fail'} | Contamination Free: ${pr.chkContam?'Pass':'Fail'}</span><br>
+                            <span style="font-size: 10px;">Remarks: ${pr.remarks || 'None'}</span>
+                        </div>
+                    `;
+                });
+            } else {
+                preHarvestLogsHtml = '<p style="font-size: 10px; color:var(--text-muted);">No pre-harvest assessments recorded.</p>';
+            }
+
+            let preHarvestTraysHtml = '';
+            trays.forEach(t => {
+                preHarvestTraysHtml += `<tr><td>${t.displayId || t.id}</td><td class="left-align">${t.crop}</td><td>${t.preHarvestDecision || '-'}</td></tr>`;
+            });
+
+            let blackoutLogsHtml = '';
+            if (bLogs.length > 0) {
+                bLogs.forEach(l => {
+                    const checks = `Integrity: ${l.integrity?'Pass':'Fail'}<br>Risks: ${l.noRisks?'Pass':'Fail'}<br>Equip: ${l.equipNormal?'Pass':'Fail'}`;
+                    blackoutLogsHtml += `
+                        <tr>
+                            <td style="white-space:nowrap;"><strong>Day ${l.prodDay}</strong><br><span style="color:#555;">${l.date}<br>${l.time || ''}</span></td>
+                            <td style="white-space:nowrap;">Temp: ${l.temp}°C<br>RH: ${l.rh}%<br>VPD: ${l.vpd}</td>
+                            <td>${l.fanStatus||'-'}</td>
+                            <td style="font-size:10px;">${checks}</td>
+                            <td style="font-size:10px;">${l.remarks||'None'}</td>
+                        </tr>
+                    `;
+                });
+            } else {
+                blackoutLogsHtml = '<tr><td colspan="5">No blackout logs recorded.</td></tr>';
+            }
+
+            let growthLogsHtml = '';
+            if (gLogs.length > 0) {
+                gLogs.forEach(l => {
+                    const checks = `Canopy: ${l.chkCanopy?'Pass':'Fail'}<br>Stretch: ${l.chkStretch?'Pass':'Fail'}<br>Roots: ${l.chkRoots?'Pass':'Fail'}<br>Safety: ${l.chkSafety?'Pass':'Fail'}`;
+                    const heights = l.trayLogs && l.trayLogs.length > 0 ? l.trayLogs.map(t => {
+                        if (t.isSeed) return `<strong>${getTrayShortName(t.id, t.displayId)}</strong>: Seed`;
+                        return `<strong>${getTrayShortName(t.id, t.displayId)}</strong>: ${t.height||'-'}cm`;
+                    }).join('<br>') : '-';
+                    
+                    growthLogsHtml += `
+                        <tr>
+                            <td style="white-space:nowrap;"><strong>Day ${l.prodDay}</strong><br><span style="color:#555;">${l.date}<br>${l.time || ''}</span></td>
+                            <td style="white-space:nowrap;">Temp: ${l.temp}°C<br>RH: ${l.rh}%<br>VPD: ${l.vpd}<br>Fan: ${l.fanStatus||'-'}</td>
+                            <td style="white-space:nowrap;">${l.ppfd} µmol (DLI: ${l.dli})<br>${l.waterMethod} (${l.waterDur||'-'})<br>pH: ${l.ph||'-'} | EC: ${l.ec||'-'}</td>
+                            <td style="font-size:10px;">${checks}</td>
+                            <td style="font-size:10px; white-space:nowrap;">${heights}</td>
+                            <td style="font-size:10px;">${l.remarks||'None'}</td>
+                        </tr>
+                    `;
+                });
+            } else {
+                growthLogsHtml = '<tr><td colspan="6">No growth logs recorded.</td></tr>';
+            }
+
+            let harvestLogsHtml = '';
+            if (harvRecs.length > 0) {
+                harvRecs.forEach((hr, index) => {
+                    harvestLogsHtml += `
+                        <div style="margin-bottom: 10px; padding: 10px; border: 1px solid var(--border-color); background: #ffffff;">
+                            <strong>Harvest Event ${index + 1} - ${hr.date || '-'}</strong><br>
+                            <span style="font-size: 10px;">SOPs Followed: Yes | Event Gross Yield: ${hr.totalGross}g | Event Marketable Yield: ${hr.totalMarketable}g</span>
+                        </div>
+                    `;
+                });
+            } else {
+                harvestLogsHtml = '<p style="font-size: 10px; color:var(--text-muted);">No harvest events recorded.</p>';
+            }
+
+            let yieldTableHtml = '';
+            let cumulativeGross = 0;
+            let cumulativeMarketable = 0;
+            let cumulativeSeed = 0;
+
+            trays.forEach(t => {
+                const tgt = parseFloat(t.targetYield)||0; 
+                const act = parseFloat(t.harvestMarketable)||0; 
+                const diff = act-tgt;
+                const seed = parseFloat(t.actualSeed)||0;
+                
+                if(t.currentStage === 'Harvested') {
+                    cumulativeGross += (parseFloat(t.harvestGross) || 0);
+                    cumulativeMarketable += act;
+                    cumulativeSeed += seed;
+                }
+
+                const ratio = seed > 0 ? (act/seed).toFixed(1) : '0.0';
+                const color = diff >= 0 ? 'var(--accent)' : 'var(--danger)';
+                const sign = diff > 0 ? '+' : '';
+                
+                const yieldText = t.currentStage === 'Harvested' ? `<strong>${act.toFixed(1)}</strong>` : '-';
+                const dateText = t.harvestDate ? `<br><span style="font-size:8px;">${t.harvestDate}</span>` : '';
+
+                yieldTableHtml += `
+                    <tr>
+                        <td>${t.displayId || t.id}${dateText}</td>
+                        <td class="left-align">${t.crop}</td>
+                        <td>${t.currentStage === 'Harvested' ? (t.harvestGross||0) : '-'}</td>
+                        <td>${t.currentStage === 'Harvested' ? (t.harvestReject||0) : '-'}</td>
+                        <td>${yieldText}</td>
+                        <td style="color:var(--primary); font-weight:bold;">${t.currentStage === 'Harvested' ? ratio : '-'}</td>
+                        <td style="color:${color}; font-weight:bold;">${t.currentStage === 'Harvested' ? sign+diff.toFixed(1)+'g' : '-'}</td>
+                    </tr>
+                `;
+            });
+            
+            const overallMarketablePerc = cumulativeGross > 0 ? ((cumulativeMarketable/cumulativeGross)*100).toFixed(1) : 0;
+            const overallRatio = cumulativeSeed > 0 ? (cumulativeMarketable/cumulativeSeed).toFixed(1) : '0.0';
+
+            let sowTableHtml = '';
+            if (sowRec.traySowData && sowRec.traySowData.length > 0) {
+                sowTableHtml = sowRec.traySowData.map(t => `
+                    <tr>
+                        <td><strong>${t.displayId || t.id}</strong></td>
+                        <td class="left-align">${t.crop}</td>
+                        <td>${t.actualSeed||'-'}</td>
+                        <td>${t.soak||'0'}h<br><span style="font-size:7pt;color:#666;">${t.sanitizer||'None'}</span></td>
+                        <td>${t.ph||'-'} / ${t.ec||'-'}</td>
+                        <td>${t.cover||'-'}<br><span style="font-size:7pt;color:#666;">${t.weight||'0'}kg</span></td>
+                        <td>${t.skipBlackout ? 'Light Phase' : 'Dark Room'}</td>
+                    </tr>
+                `).join('');
+            } else if (trays.length > 0) {
+                sowTableHtml = trays.map(t => `
+                    <tr>
+                        <td><strong>${t.displayId || t.id}</strong></td>
+                        <td class="left-align">${t.crop || '-'}</td>
+                        <td>${t.actualSeed || t.seedRate || '-'}</td>
+                        <td>-</td>
+                        <td>-</td>
+                        <td>-</td>
+                        <td>-</td>
+                    </tr>
+                `).join('');
+            } else {
+                sowTableHtml = '<tr><td colspan="7">No detailed tray sowing data found.</td></tr>';
+            }
+
+            container.innerHTML = `
+                <div class="no-print" style="text-align:right; margin-bottom:24px;">
+                    <button class="btn-outline" onclick="navigateTo('MAIN_MENU')">← BACK TO LOG BOOK</button>
+                    <button class="btn-accent" onclick="window.print()" style="margin-left:10px;">PRINT PDF</button>
+                </div>
+
+                <!-- PAGE 1: TITLE & REGISTRATION -->
+                <div class="print-page">
+                    <div class="report-header">
+                        <h1>HYDROPOSHAN ACADEMY</h1>
+                        <h2>Production Report</h2>
+                    </div>
+                    
+                    <h3 class="report-section-title">Cycle Details</h3>
+                    <table style="margin-bottom:30px; border:1px solid var(--border-color);">
+                        <tr><th style="background:#ffffff;">Student Name</th><td>${student.name} (${student.studentId})</td><th style="background:#ffffff;">Programme/Batch</th><td>${student.programme || ''} / ${student.batch || ''}</td></tr>
+                        <tr><th style="background:#ffffff;">Cycle Number</th><td>Cycle ${cycle.cycleNumber}</td><th style="background:#ffffff;">Batch Ref</th><td>${cycle.batchRef || 'N/A'}</td></tr>
+                        <tr><th style="background:#ffffff;">Facility</th><td>${cycle.facility || 'N/A'}</td><th style="background:#ffffff;">Water Source</th><td>${cycle.water || 'N/A'}</td></tr>
+                        <tr><th style="background:#ffffff;">Purpose</th><td>${cycle.purpose || 'N/A'}</td><th style="background:#ffffff;">Supervisor</th><td>${cycle.supervisor || 'N/A'}</td></tr>
+                        <tr><th style="background:#ffffff;">Date of Report</th><td>${new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}</td><th style="background:#ffffff;">Current Stage</th><td>${cycle.currentStage}</td></tr>
+                    </table>
+
+                    <h3 class="report-section-title">Tray Allocation Protocol & Targets</h3>
+                    <table style="border:1px solid var(--border-color);">
+                        <tr style="background:#ffffff;"><th>Tray ID</th><th>Location</th><th>Crop (Variety)</th><th>Seed Co. / Lot</th><th>Germ % / Exp</th><th>Medium / Batch</th><th>Target Yield</th></tr>
+                        ${trays.length > 0 ? trays.map(t => `
+                            <tr>
+                                <td><strong>${t.displayId || t.id}</strong></td>
+                                <td>Rack ${t.rack||'-'}<br>Shelf${t.shelf||'-'}</td>
+                                <td class="left-align">${t.crop}<br><span style="color:#555; font-size:9px;">${t.variety||'-'}</span></td>
+                                <td>${t.seedCompany||'-'}<br><span style="color:#555; font-size:9px;">Lot: ${t.seedLot||'-'}</span></td>
+                                <td>${t.seedGerm||'-'}%<br><span style="color:#555; font-size:9px;">Exp: ${t.seedExp||'-'}</span></td>
+                                <td>${t.medium}<br><span style="color:#555; font-size:9px;">Bat: ${t.mediaBatch||'-'}</span></td>
+                                <td><strong>${t.targetYield||'-'}g</strong></td>
+                            </tr>
+                        `).join('') : `<tr><td colspan="7" style="text-align:center; padding: 20px;"><em>No tray data found.</em></td></tr>`}
+                    </table>
+                </div>
+
+                <!-- PAGE 2: SOWING & BLACKOUT LOGS -->
+                <div class="print-page">
+                    <h3 class="report-section-title">Sowing Execution Record</h3>
+                    <table style="margin-bottom:10px; border:1px solid var(--border-color);">
+                        <tr><th style="background:#ffffff;">Sowing Date</th><td>${sowRec.date||'-'} ${sowRec.time||''}</td><th style="background:#ffffff;">Seed Quality</th><td>${sowRec.seedQual || 'N/A'}</td></tr>
+                    </table>
+                    
+                    <table style="margin-bottom:30px; border:1px solid var(--border-color);">
+                        <tr style="background:#ffffff;"><th>Tray ID</th><th class="left-align">Crop</th><th>Seed (g)</th><th>Soak / Trt</th><th>pH / EC</th><th>Cover / Wt</th><th>Route</th></tr>
+                        ${sowTableHtml}
+                    </table>
+                    
+                    <h3 class="report-section-title">Blackout / Establishment Logs</h3>
+                    <table style="border:1px solid var(--border-color);">
+                        <tr style="background:#ffffff;"><th>Day / Date</th><th>Environment</th><th>Fan Status</th><th>Checklist Status</th><th>Remarks</th></tr>
+                        ${blackoutLogsHtml}
+                    </table>
+                </div>
+
+                <!-- PAGE 3: GROWTH LOGS -->
+                <div class="print-page">
+                    <h3 class="report-section-title">Growth / Light Phase Logs</h3>
+                    <table style="margin-bottom:30px; border:1px solid var(--border-color);">
+                        <tr style="background:#ffffff;"><th>Day / Date</th><th>Environment</th><th>Light & Irrigation</th><th>Checklist Status</th><th>Plant Heights (cm)</th><th>Remarks</th></tr>
+                        ${growthLogsHtml}
+                    </table>
+                </div>
+
+                <!-- PAGE 4: ENVIRONMENTAL ANALYTICS -->
+                <div class="print-page">
+                    <h3 class="report-section-title">Environmental Analytics</h3>
+                    <div style="border:1px solid var(--border-color); border-radius:3px; padding:15px; page-break-inside: avoid; background:#ffffff; margin-bottom:15px;">
+                        <h4 style="font-size:12px; color:var(--primary); margin-top:0; border-bottom:1px solid var(--border-color); padding-bottom:8px; margin-bottom:15px;">Air Temperature (°C)</h4>
+                        <div class="chart-container" style="height:220px; border:none; padding:0; background:transparent;">${generateSingleChartSVG(cLabels, cTempVals, 'Temperature', '°C', '#ef4444')}</div>
+                    </div>
+                    <div style="border:1px solid var(--border-color); border-radius:3px; padding:15px; page-break-inside: avoid; background:#ffffff; margin-bottom:15px;">
+                        <h4 style="font-size:12px; color:var(--primary); margin-top:0; border-bottom:1px solid var(--border-color); padding-bottom:8px; margin-bottom:15px;">Relative Humidity (%)</h4>
+                        <div class="chart-container" style="height:220px; border:none; padding:0; background:transparent;">${generateSingleChartSVG(cLabels, cRhVals, 'Humidity', '%', '#3b82f6')}</div>
+                    </div>
+                    <div style="border:1px solid var(--border-color); border-radius:3px; padding:15px; page-break-inside: avoid; background:#ffffff; margin-bottom:15px;">
+                        <h4 style="font-size:12px; color:var(--primary); margin-top:0; border-bottom:1px solid var(--border-color); padding-bottom:8px; margin-bottom:15px;">Vapour Pressure Deficit (kPa)</h4>
+                        <div class="chart-container" style="height:220px; border:none; padding:0; background:transparent;">${generateSingleChartSVG(cLabels, cVpdVals, 'VPD', 'kPa', '#8b5cf6')}</div>
+                    </div>
+                    <div style="border:1px solid var(--border-color); border-radius:3px; padding:15px; page-break-inside: avoid; background:#ffffff; margin-bottom:15px;">
+                        <h4 style="font-size:12px; color:var(--primary); margin-top:0; border-bottom:1px solid var(--border-color); padding-bottom:8px; margin-bottom:15px;">Light Intensity (PPFD - µmol)</h4>
+                        <div class="chart-container" style="height:220px; border:none; padding:0; background:transparent;">${generateSingleChartSVG(cLabels, cPpfdVals, 'PPFD', 'µmol', '#ca8a04')}</div>
+                    </div>
+                    <div style="border:1px solid var(--border-color); border-radius:3px; padding:15px; page-break-inside: avoid; background:#ffffff; margin-bottom:15px;">
+                        <h4 style="font-size:12px; color:var(--primary); margin-top:0; border-bottom:1px solid var(--border-color); padding-bottom:8px; margin-bottom:15px;">Daily Light Integral (DLI - mol)</h4>
+                        <div class="chart-container" style="height:220px; border:none; padding:0; background:transparent;">${generateSingleChartSVG(cLabels, cDliVals, 'DLI', 'mol', '#f59e0b')}</div>
+                    </div>
+                </div>
+
+                <!-- PAGE 5: HARVEST, YIELD, & ANALYSIS -->
+                <div class="print-page">
+                    <h3 class="report-section-title">Pre-Harvest Assessments</h3>
+                    ${preHarvestLogsHtml}
+                    
+                    <table style="margin-bottom:30px; border:1px solid var(--border-color);">
+                        <tr style="background:#ffffff;"><th>Tray ID</th><th>Crop</th><th>Final Maturity Decision</th></tr>
+                        ${preHarvestTraysHtml || `<tr><td colspan="3">No tray data found.</td></tr>`}
+                    </table>
+
+                    <h3 class="report-section-title">Harvest Execution & Yield Results</h3>
+                    ${harvestLogsHtml}
+                    
+                    <table style="border:1px solid var(--border-color);">
+                        <tr style="background:#ffffff;"><th>Tray ID (Date)</th><th>Crop</th><th>Gross (g)</th><th>Reject (g)</th><th>Marketable (g)</th><th>Ratio</th><th>Variance</th></tr>
+                        ${yieldTableHtml || `<tr><td colspan="7">No harvest data found.</td></tr>`}
+                    </table>
+                    
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 30px; text-align: center; page-break-inside: avoid;">
+                        <div style="flex: 1; padding: 15px; border: 1px solid var(--border-color); border-radius: 3px; margin-right: 10px; background: #ffffff;">
+                            <div style="font-size: 8pt; color: var(--text-muted); text-transform: uppercase;">Cycle Gross</div>
+                            <div style="font-size: 14pt; font-weight: bold; color: var(--primary);">${cumulativeGross.toFixed(1)} g</div>
+                        </div>
+                        <div style="flex: 1; padding: 15px; border: 1px solid var(--border-color); border-radius: 3px; margin-right: 10px; background: #ffffff;">
+                            <div style="font-size: 8pt; color: var(--text-muted); text-transform: uppercase;">Cycle Marketable</div>
+                            <div style="font-size: 14pt; font-weight: bold; color: var(--primary);">${cumulativeMarketable.toFixed(1)} g</div>
+                        </div>
+                        <div style="flex: 1; padding: 15px; border: 1px solid var(--border-color); border-radius: 3px; margin-right: 10px; background: #ffffff;">
+                            <div style="font-size: 8pt; color: var(--text-muted); text-transform: uppercase;">Marketable Efficiency</div>
+                            <div style="font-size: 14pt; font-weight: bold; color: var(--primary);">${overallMarketablePerc} %</div>
+                        </div>
+                        <div style="flex: 1; padding: 15px; border: 1px solid var(--border-color); border-radius: 3px; background: #ffffff;">
+                            <div style="font-size: 8pt; color: var(--text-muted); text-transform: uppercase;">Cycle Yield Ratio</div>
+                            <div style="font-size: 14pt; font-weight: bold; color: var(--primary);">${overallRatio}</div>
+                        </div>
+                    </div>
+
+                    <h3 class="report-section-title">Cycle Root Cause Analysis & Learnings</h3>
+                    <table style="border:1px solid var(--border-color);">
+                        <tr style="background:#ffffff;"><th style="width:25%;" class="left-align">Category</th><th class="left-align">Details</th></tr>
+                        <tr><td class="left-align"><strong>Major Problems / Deviations</strong></td><td class="left-align">${anaRec.prob || 'None reported.'}</td></tr>
+                        <tr><td class="left-align"><strong>Probable Root Cause</strong></td><td class="left-align">${anaRec.cause || 'N/A'}</td></tr>
+                        <tr><td class="left-align"><strong>Scientific Learnings & Actions</strong></td><td class="left-align">${anaRec.learn || 'N/A'}</td></tr>
+                    </table>
+                    
+                    <div style="margin-top: 60px; display: flex; justify-content: space-between; page-break-inside: avoid;">
+                        <div style="text-align:center;">_________________________________<br><br>Student Signature<br><strong>${student.name}</strong></div>
+                        <div style="text-align:center;">_________________________________<br><br>Supervisor Verification<br><strong>${cycle.supervisor || ''}</strong></div>
+                    </div>
+                </div>
+            `;
+        }
+
+        async function renderRegistrationViewFull() {
+             document.getElementById('student-header-info').style.display = 'none';
+             
+             const existingStudent = await dbGet('config', 'student_profile') || { name: '', studentId: '', programme: '', batch: '' };
+             
+             container.innerHTML = `
+                <h2>Student Profile</h2>
+                <form id="reg-form">
+                    <div class="grid-2">
+                        <div class="form-group"><label>Student Name</label><input type="text" id="stu-name" value="${existingStudent.name}" required></div>
+                        <div class="form-group"><label>Student ID</label><input type="text" id="stu-id" value="${existingStudent.studentId}" required></div>
+                        <div class="form-group"><label>Programme</label><input type="text" id="stu-prog" value="${existingStudent.programme}"></div>
+                        <div class="form-group"><label>Batch</label><input type="text" id="stu-batch" value="${existingStudent.batch}"></div>
+                    </div>
+                    <button type="submit" style="width:100%;">Save Profile & Enter System</button>
+                </form>
+            `;
+            document.getElementById('reg-form').addEventListener('submit', async (e) => {
+                e.preventDefault(); 
+                const student = { id: 'student_profile', name: document.getElementById('stu-name').value, studentId: document.getElementById('stu-id').value, programme: document.getElementById('stu-prog').value, batch: document.getElementById('stu-batch').value };
+                await dbPut('config', student); 
+                window.updateHeaderInfo(student); 
+                
+                history.replaceState({ viewName: 'MAIN_MENU', params: {} }, '', '#MAIN_MENU');
+                executeNavigation('MAIN_MENU', {});
+            });
+        }
+        function renderRegistrationView() { renderRegistrationViewFull(); }
+
+        /* ==================================================
+           6. APP BOOTSTRAP
+           ================================================== */
+        window.onload = async () => {
+            try {
+                await initDB(); 
+                const student = await dbGet('config', 'student_profile');
+                if (!student) {
+                    history.replaceState({ viewName: 'REGISTRATION', params: {} }, '', '#REGISTRATION');
+                    renderRegistrationView(); 
+                } else { 
+                    window.updateHeaderInfo(student);
+                    history.replaceState({ viewName: 'MAIN_MENU', params: {} }, '', '#MAIN_MENU');
+                    executeNavigation('MAIN_MENU', {}); 
+                }
+            } catch (err) { 
+                container.innerHTML = `<div class="warning-msg" style="color:var(--danger); border-color:var(--danger); margin:40px;"><strong>Database Initialization Error:</strong><br>Failed to access local storage. Ensure you are not running in strict private browsing mode.<br><br>${err.message}</div>`;
+                console.error(err); 
+            }
+        };
+
+    </script>
+</body>
+</html>
